@@ -151,15 +151,16 @@ Astro.response.status = 404
   }
 
   .sidebar-info h3 {
-    font-size: 1.1rem;
+    font-size: 1.35rem;
+    line-height: 1.4;
     margin-bottom: 1rem;
     color: #333;
   }
 
   .sidebar-info p {
-    font-size: 0.95rem;
+    font-size: 1.2rem;
     color: #666;
-    line-height: 1.6;
+    line-height: 1.7;
     margin-bottom: 1rem;
   }
 
@@ -170,11 +171,15 @@ Astro.response.status = 404
 
   .sidebar-info li {
     margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    line-height: 1.6;
   }
 
   .sidebar-info a {
     color: #3801ff;
     text-decoration: none;
+    font-size: 1.2rem;
+    line-height: 1.6;
   }
 
   .sidebar-info a:hover {
@@ -182,6 +187,15 @@ Astro.response.status = 404
   }
 
   @media (max-width: 430px) {
+    .sidebar-info h3 {
+      font-size: 1.2rem;
+    }
+    .sidebar-info p,
+    .sidebar-info li,
+    .sidebar-info a {
+      font-size: 1.05rem;
+    }
+
     .error-code {
       font-size: 4rem;
     }

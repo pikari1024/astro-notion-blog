@@ -334,7 +334,14 @@ aside {
 }
 
 aside p.search-label {
-  font-size: 0.9rem; /* 例として0.9remに設定 */
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 430px) {
+  aside p.search-label {
+    font-size: 1.05rem;
+  }
 }
 
 main {

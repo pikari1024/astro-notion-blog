@@ -391,7 +391,8 @@ const errorMessage =
   }
 
   .sidebar-info h3 {
-    font-size: 1.1rem;
+    font-size: 1.35rem;
+    line-height: 1.4;
     margin-bottom: 1rem;
     color: #333;
   }
@@ -403,11 +404,15 @@ const errorMessage =
 
   .sidebar-info li {
     margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    line-height: 1.6;
   }
 
   .sidebar-info a {
     color: #3801ff;
     text-decoration: none;
+    font-size: 1.2rem;
+    line-height: 1.6;
   }
 
   .sidebar-info a:hover {
@@ -415,6 +420,14 @@ const errorMessage =
   }
 
   @media (max-width: 430px) {
+    .sidebar-info h3 {
+      font-size: 1.2rem;
+    }
+    .sidebar-info li,
+    .sidebar-info a {
+      font-size: 1.05rem;
+    }
+
     .static-page h1 {
       font-size: 1.5rem;
     }

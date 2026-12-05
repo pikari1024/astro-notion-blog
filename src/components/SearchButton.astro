@@ -17,9 +17,11 @@
     margin-bottom: 0.5rem;
     border: 1px solid #e9e9e9; /* 枠線を追加 */
     border-radius: 10px;
-    padding: 0.4rem 0.4rem;
+    align-items: center;
+    padding: 0.5rem 0.6rem;
     color: #777;
-    font-size: 0.95rem;
+    font-size: 1.2rem;
+    line-height: 1.4;
     font-weight: bold;
   }
   .search-button:hover {
@@ -27,10 +29,17 @@
     background-color: #ddd;
   }
   .search-button svg {
-    width: 20px;
-    height: 20px;
-    margin-right: 0.2rem;
+    width: 22px;
+    height: 22px;
+    margin-right: 0.35rem;
     color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 430px) {
+    .search-button {
+      font-size: 1.05rem;
+    }
   }
 </style>
 
