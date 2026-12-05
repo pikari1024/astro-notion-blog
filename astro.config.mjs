@@ -41,6 +41,8 @@ export default defineConfig({
     CustomIconDownloader(),
     FeaturedImageDownloader(),
     PublicNotionCopier(),
-    sitemap(),
+    sitemap({
+      filter: (page) => !page.includes('/contact/thanks'),
+    }),
   ],
 });
