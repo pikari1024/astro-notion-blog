@@ -81,7 +81,9 @@ export async function verifyTurnstile(
         response: input.token,
         remoteip: input.remoteIp,
       }),
-      redirect: 'error',
+      // Do not set redirect: "error". That mode only works with compatibility
+      // date 2026-12-22 or the fetch_redirect_error flag. On 2026-12-05,
+      // fetch() rejects with a TypeError before the request is sent.
       cache: 'no-store',
       signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS),
     })
