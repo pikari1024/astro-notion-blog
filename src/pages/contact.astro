@@ -1,0 +1,235 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getNavLink } from '../lib/blog-helpers'
+
+const title = 'お問い合わせ'
+const description = 'biliotechへのお問い合わせ方法について'
+---
+
+<Layout title={title} description={description} path="/contact" ogImage="">
+  <div slot="main" class="static-page">
+    <h1>お問い合わせ</h1>
+    
+    <section>
+      <h2>お問い合わせについて</h2>
+      <p>biliotechをご覧いただき、ありがとうございます。</p>
+      <p>記事に関するご質問、ご感想、ご要望、その他お問い合わせがございましたら、以下の方法でご連絡ください。</p>
+    </section>
+
+    <section>
+      <h2>X（旧Twitter）のダイレクトメッセージ</h2>
+      <p>現在、お問い合わせはXのダイレクトメッセージ（DM）で受け付けております。</p>
+      <div class="contact-box">
+        <p><strong>X（旧Twitter）アカウント:</strong></p>
+        <p class="contact-link">
+          <a href="https://x.com/kaitobiliotech" target="_blank" rel="noopener noreferrer">@kaitobiliotech</a>
+        </p>
+        <p class="contact-note">※ DMでのお問い合わせをお待ちしております</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>メールフォームでのお問い合わせ</h2>
+      <div class="form-placeholder">
+        <p class="placeholder-text">📧 メールフォームは現在準備中です</p>
+        <p class="placeholder-note">近日中にメールでのお問い合わせフォームを設置予定です。しばらくお待ちください。</p>
+        <!-- 
+          将来的にメールフォームまたはメールアドレスを追加する場合は、ここに記載してください。
+          例: contact@biliotech.com
+        -->
+      </div>
+    </section>
+
+    <section>
+      <h2>お問い合わせ前の確認事項</h2>
+      <ul>
+        <li>記事の内容に関する一般的なご質問は、記事のコメント欄もご利用いただけます。</li>
+        <li>プライバシーポリシーや運営に関する情報は、<a href={getNavLink('/privacy')}>プライバシーポリシー</a>および<a href={getNavLink('/about')}>運営者情報</a>のページをご確認ください。</li>
+        <li>お問い合わせ内容によっては、回答までにお時間をいただく場合がございます。</li>
+        <li>営業目的のお問い合わせはご遠慮ください。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>返信について</h2>
+      <p>お問い合わせいただいた内容については、できる限り迅速に対応するよう努めておりますが、内容によってはお時間をいただく場合がございます。あらかじめご了承ください。</p>
+      <p>なお、すべてのお問い合わせに対して返信をお約束するものではありません。</p>
+    </section>
+
+    <div class="page-footer">
+      <p>最終更新日: 2026年12月5日</p>
+    </div>
+  </div>
+
+  <div slot="aside">
+    <div class="sidebar-info">
+      <h3>公式SNS</h3>
+      <ul>
+        <li><a href="https://x.com/kaitobiliotech" target="_blank" rel="noopener noreferrer">X (Twitter)</a></li>
+        <li><a href="https://www.instagram.com/kaito.biliotech/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-info">
+      <h3>その他のページ</h3>
+      <ul>
+        <li><a href={getNavLink('/privacy')}>プライバシーポリシー</a></li>
+        <li><a href={getNavLink('/about')}>運営者情報</a></li>
+        <li><a href={getNavLink('/disclaimer')}>免責事項</a></li>
+      </ul>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .static-page {
+    max-width: 800px;
+    line-height: 1.8;
+  }
+
+  .static-page h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid #3801ff;
+  }
+
+  .static-page h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid #3801ff;
+  }
+
+  .static-page section {
+    margin-bottom: 2rem;
+  }
+
+  .static-page p {
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+  }
+
+  .static-page ul {
+    margin: 1rem 0;
+    padding-left: 2rem;
+  }
+
+  .static-page li {
+    margin-bottom: 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  .static-page a {
+    color: #3801ff;
+    text-decoration: underline;
+  }
+
+  .static-page a:hover {
+    opacity: 0.7;
+  }
+
+  .contact-box {
+    background: #f8f8ff;
+    border: 2px solid #3801ff;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .contact-box p {
+    margin-bottom: 0.5rem;
+  }
+
+  .contact-link {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 1rem 0;
+  }
+
+  .contact-note {
+    font-size: 0.9rem;
+    color: #666;
+    margin-top: 1rem;
+  }
+
+  .form-placeholder {
+    background: #fff9e6;
+    border: 2px dashed #ffb800;
+    border-radius: 8px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    text-align: center;
+  }
+
+  .placeholder-text {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 1rem;
+  }
+
+  .placeholder-note {
+    font-size: 0.95rem;
+    color: #666;
+  }
+
+  .page-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #ddd;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .sidebar-info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8f8ff;
+    border-radius: 8px;
+  }
+
+  .sidebar-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  .sidebar-info ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .sidebar-info li {
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-info a {
+    color: #3801ff;
+    text-decoration: none;
+  }
+
+  .sidebar-info a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 430px) {
+    .static-page h1 {
+      font-size: 1.5rem;
+    }
+
+    .static-page h2 {
+      font-size: 1.25rem;
+    }
+
+    .static-page p,
+    .static-page li {
+      font-size: 0.95rem;
+    }
+
+    .contact-box,
+    .form-placeholder {
+      padding: 1rem;
+    }
+  }
+</style>

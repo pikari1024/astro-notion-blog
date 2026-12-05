@@ -1,0 +1,264 @@
+---
+import { getNavLink } from '../lib/blog-helpers'
+import { getAllTags } from '../lib/notion/client'
+
+const tags = await getAllTags()
+// Get top 5 most popular tags
+const topTags = tags.slice(0, 5)
+---
+
+<nav class="header-nav">
+  <div class="nav-container">
+    <a href={getNavLink('/')} class="nav-logo">biliotech</a>
+    
+    <button class="nav-toggle" aria-label="メニューを開く" aria-expanded="false">
+      <span class="hamburger"></span>
+    </button>
+
+    <div class="nav-menu">
+      <div class="nav-section">
+        <span class="nav-section-title">カテゴリ</span>
+        <ul class="nav-links">
+          {topTags.map((tag) => (
+            <li>
+              <a href={getNavLink(`/posts/tag/${tag.name}`)}>{tag.name}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">情報</span>
+        <ul class="nav-links">
+          <li><a href={getNavLink('/about')}>運営者情報</a></li>
+          <li><a href={getNavLink('/contact')}>お問い合わせ</a></li>
+          <li><a href={getNavLink('/privacy')}>プライバシーポリシー</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .header-nav {
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    margin: -10px -10px 10px -10px;
+  }
+
+  .nav-container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+
+  .nav-logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #3801ff;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .nav-logo:hover {
+    opacity: 0.7;
+  }
+
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .hamburger,
+  .hamburger::before,
+  .hamburger::after {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: #333;
+    transition: all 0.3s;
+  }
+
+  .hamburger::before,
+  .hamburger::after {
+    content: '';
+  }
+
+  .hamburger::before {
+    transform: translateY(-7px);
+  }
+
+  .hamburger::after {
+    transform: translateY(5px);
+  }
+
+  .nav-toggle[aria-expanded="true"] .hamburger {
+    background: transparent;
+  }
+
+  .nav-toggle[aria-expanded="true"] .hamburger::before {
+    transform: rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] .hamburger::after {
+    transform: rotate(-45deg) translateY(0);
+  }
+
+  .nav-menu {
+    display: flex;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .nav-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .nav-section-title {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #666;
+    padding-right: 0.5rem;
+    border-right: 2px solid #e0e0e0;
+  }
+
+  .nav-links {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 1.5rem;
+  }
+
+  .nav-links a {
+    color: #333;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover {
+    color: #3801ff;
+  }
+
+  @media (max-width: 1024px) {
+    .nav-toggle {
+      display: flex;
+    }
+
+    .nav-menu {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      background: white;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-toggle[aria-expanded="true"] ~ .nav-menu {
+      max-height: 500px;
+      padding: 1rem 0;
+    }
+
+    .nav-section {
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      padding: 1rem 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .nav-section:last-child {
+      border-bottom: none;
+    }
+
+    .nav-section-title {
+      border-right: none;
+      border-bottom: 2px solid #3801ff;
+      padding-right: 0;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-links {
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .nav-links a {
+      padding: 0.5rem 0;
+      display: block;
+    }
+  }
+
+  @media (max-width: 430px) {
+    .nav-logo {
+      font-size: 1.25rem;
+    }
+
+    .nav-container {
+      padding: 0 10px;
+      min-height: 50px;
+    }
+
+    .nav-menu {
+      top: 50px;
+    }
+  }
+</style>
+
+<script>
+  const navToggle = document.querySelector('.nav-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+
+  if (navToggle && navMenu) {
+    navToggle.addEventListener('click', () => {
+      const isExpanded = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', (!isExpanded).toString());
+      
+      if (!isExpanded) {
+        navToggle.setAttribute('aria-label', 'メニューを閉じる');
+      } else {
+        navToggle.setAttribute('aria-label', 'メニューを開く');
+      }
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!navToggle.contains(e.target as Node) && !navMenu.contains(e.target as Node)) {
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'メニューを開く');
+      }
+    });
+
+    // Close menu on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'メニューを開く');
+      }
+    });
+  }
+</script>

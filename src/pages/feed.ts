@@ -7,7 +7,7 @@ export async function GET() {
 
   return rss({
     title: database.Title,
-    description: database.Description,
+    description: database.Description || 'biliotechは、テクノロジー、AI活用、ビジネス、ライフスタイルに関する情報を発信する技術ブログです。',
     site: import.meta.env.SITE,
     items: posts.map((post) => ({
       link: new URL(getPostLink(post.Slug), import.meta.env.SITE).toString(),
@@ -15,5 +15,6 @@ export async function GET() {
       description: post.Excerpt,
       pubDate: new Date(post.Date),
     })),
+    customData: '<language>ja</language>',
   })
 }

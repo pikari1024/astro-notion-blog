@@ -6,6 +6,7 @@ import '../styles/syntax-coloring.css'
 import GoogleAnalytics from '../components/GoogleAnalytics.astro'
 import SearchModal from '../components/SearchModal.astro'
 import SearchButton from '../components/SearchButton.astro'
+import HeaderNav from '../components/HeaderNav.astro'
 
 export interface Props {
   title: string
@@ -52,7 +53,7 @@ if (database.Icon && database.Icon.Type === 'file') {
 ---
 
 <!doctype html>
-<html lang="jaen" prefix="og: https://ogp.me/ns#">
+<html lang="ja" prefix="og: https://ogp.me/ns#">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="max-image-preview:large" />
@@ -89,6 +90,7 @@ if (database.Icon && database.Icon.Type === 'file') {
   </head>
   <body class="body-background">
     <GoogleAnalytics trackingId={PUBLIC_GA_TRACKING_ID} />
+    <HeaderNav />
     <div class="container">
       {
         path === '/' && (
@@ -141,8 +143,19 @@ if (database.Icon && database.Icon.Type === 'file') {
     }
 
     <footer>
-      <div>
-        <span>Copyright © 2024-2025 biliotech. All rights reserved.</span>
+      <div class="footer-content">
+        <div class="footer-links">
+          <a href={getNavLink('/privacy')}>プライバシーポリシー</a>
+          <span class="separator">|</span>
+          <a href={getNavLink('/about')}>運営者情報</a>
+          <span class="separator">|</span>
+          <a href={getNavLink('/contact')}>お問い合わせ</a>
+          <span class="separator">|</span>
+          <a href={getNavLink('/disclaimer')}>免責事項</a>
+        </div>
+        <div class="copyright">
+          <span>Copyright © 2024-{new Date().getFullYear()} biliotech. All rights reserved.</span>
+        </div>
       </div>
     </footer>
     <SearchModal />
@@ -355,8 +368,44 @@ main {
 footer {
   width: 100%;
   background-color: #f4f4ff;
-  padding: 1rem 0;
+  padding: 1.5rem 0;
   text-align: center;
+}
+
+footer .footer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+footer .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+footer .footer-links a {
+  color: #333;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+footer .footer-links a:hover {
+  color: #3801ff;
+  text-decoration: underline;
+}
+
+footer .footer-links .separator {
+  color: #999;
+}
+
+footer .copyright {
+  font-size: 0.85rem;
+  color: #666;
 }
 
 .floating-home-btn {

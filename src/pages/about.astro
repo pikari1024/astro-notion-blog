@@ -1,0 +1,193 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { getNavLink } from '../lib/blog-helpers'
+
+const title = '運営者情報'
+const description = 'biliotechの運営者情報について'
+---
+
+<Layout title={title} description={description} path="/about" ogImage="">
+  <div slot="main" class="static-page">
+    <h1>運営者情報</h1>
+    
+    <section>
+      <h2>サイト名</h2>
+      <p>biliotech（ビリオテック）</p>
+    </section>
+
+    <section>
+      <h2>サイトURL</h2>
+      <p><a href="https://biliotech.com/" target="_blank" rel="noopener noreferrer">https://biliotech.com/</a></p>
+    </section>
+
+    <section>
+      <h2>運営者</h2>
+      <p>biliotech</p>
+    </section>
+
+    <section>
+      <h2>サイトの目的</h2>
+      <p>当サイトは、各領域で専門知識を持ったメンバーがテクノロジー、ビジネス、ライフスタイルに関する情報を発信し、読者の皆様の日常生活に役立つ情報活用のヒントをお届けすることを目的としています。</p>
+      <p>AI活用をはじめとした最新の技術動向や、実践的なノウハウを分かりやすく解説しています。</p>
+    </section>
+
+    <section>
+      <h2>公式SNS</h2>
+      <div class="sns-links">
+        <div class="sns-item">
+          <strong>X（旧Twitter）:</strong>
+          <a href="https://x.com/kaitobiliotech" target="_blank" rel="noopener noreferrer">@kaitobiliotech</a>
+        </div>
+        <div class="sns-item">
+          <strong>Instagram:</strong>
+          <a href="https://www.instagram.com/kaito.biliotech/" target="_blank" rel="noopener noreferrer">@kaito.biliotech</a>
+        </div>
+      </div>
+      <p class="sns-note">最新情報の発信やお知らせはSNSでも行っています。ぜひフォローしてください。</p>
+    </section>
+
+    <section>
+      <h2>お問い合わせ</h2>
+      <p>記事に関するご質問、ご要望、その他お問い合わせにつきましては、<a href={getNavLink('/contact')}>お問い合わせページ</a>をご覧ください。</p>
+    </section>
+
+    <section>
+      <h2>免責事項</h2>
+      <p>当サイトの情報は、記事執筆時点のものであり、最新の情報と異なる場合があります。詳しくは<a href={getNavLink('/disclaimer')}>免責事項</a>をご確認ください。</p>
+    </section>
+
+    <div class="page-footer">
+      <p>最終更新日: 2026年12月5日</p>
+    </div>
+  </div>
+
+  <div slot="aside">
+    <div class="sidebar-info">
+      <h3>その他の情報</h3>
+      <ul>
+        <li><a href={getNavLink('/privacy')}>プライバシーポリシー</a></li>
+        <li><a href={getNavLink('/contact')}>お問い合わせ</a></li>
+        <li><a href={getNavLink('/disclaimer')}>免責事項</a></li>
+      </ul>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .static-page {
+    max-width: 800px;
+    line-height: 1.8;
+  }
+
+  .static-page h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid #3801ff;
+  }
+
+  .static-page h2 {
+    font-size: 1.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    padding-left: 0.75rem;
+    border-left: 4px solid #3801ff;
+  }
+
+  .static-page section {
+    margin-bottom: 2rem;
+  }
+
+  .static-page p {
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+  }
+
+  .static-page a {
+    color: #3801ff;
+    text-decoration: underline;
+  }
+
+  .static-page a:hover {
+    opacity: 0.7;
+  }
+
+  .sns-links {
+    margin: 1rem 0;
+  }
+
+  .sns-item {
+    margin-bottom: 0.75rem;
+    font-size: 1.05rem;
+  }
+
+  .sns-item strong {
+    display: inline-block;
+    min-width: 150px;
+  }
+
+  .sns-note {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: #666;
+  }
+
+  .page-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #ddd;
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  .sidebar-info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8f8ff;
+    border-radius: 8px;
+  }
+
+  .sidebar-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  .sidebar-info ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .sidebar-info li {
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-info a {
+    color: #3801ff;
+    text-decoration: none;
+  }
+
+  .sidebar-info a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 430px) {
+    .static-page h1 {
+      font-size: 1.5rem;
+    }
+
+    .static-page h2 {
+      font-size: 1.25rem;
+    }
+
+    .static-page p,
+    .sns-item {
+      font-size: 0.95rem;
+    }
+
+    .sns-item strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+  }
+</style>
