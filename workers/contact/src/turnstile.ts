@@ -18,8 +18,9 @@ export type TurnstileCode =
 
 export function isUsableSecret(value: string | undefined): value is string {
   if (typeof value !== 'string') return false
-  if (value.length === 0 || value.length > 4096) return false
-  return !hasForbiddenChar(value)
+  const trimmed = value.trim()
+  if (trimmed.length === 0 || trimmed.length > 4096) return false
+  return !hasForbiddenChar(trimmed)
 }
 
 export function isPlausibleToken(token: string): boolean {
@@ -64,7 +65,8 @@ export async function verifyTurnstile(
   fetchImpl: typeof fetch,
   input: { secret: string; token: string; remoteIp: string }
 ): Promise<{ ok: true } | TurnstileFailure> {
-  if (!isUsableSecret(input.secret)) return { ok: false, code: 'config' }
+  const secret = input.secret.trim()
+  if (!isUsableSecret(secret)) return { ok: false, code: 'config' }
   if (!isPlausibleToken(input.token)) {
     return { ok: false, code: 'missing_token' }
   }
@@ -75,7 +77,7 @@ export async function verifyTurnstile(
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        secret: input.secret,
+        secret,
         response: input.token,
         remoteip: input.remoteIp,
       }),

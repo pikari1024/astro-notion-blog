@@ -130,6 +130,20 @@ describe('verifyTurnstile', () => {
     ).toEqual({ ok: false, code: 'http' })
   })
 
+  it('trims surrounding whitespace on the secret before calling siteverify', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(successBody)
+    )
+    const result = await verifyTurnstile(fetchImpl, {
+      secret: '  turnstile-secret  ',
+      token: 'token-value',
+      remoteIp: '203.0.113.10',
+    })
+    expect(result).toEqual({ ok: true })
+    const params = fetchImpl.mock.calls[0]?.[1]?.body as URLSearchParams
+    expect(params.get('secret')).toBe('turnstile-secret')
+  })
+
   it('reads siteverify error-codes from an HTTP 400 body as rejected', async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse(
