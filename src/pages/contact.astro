@@ -3,40 +3,159 @@ import Layout from '../layouts/Layout.astro'
 import { getNavLink } from '../lib/blog-helpers'
 
 const title = 'お問い合わせ'
-const description = 'biliotechへのお問い合わせ方法について'
+const description =
+  'biliotechへのお問い合わせフォームです。Xのダイレクトメッセージでもご連絡いただけます。'
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+const hasTurnstile =
+  typeof turnstileSiteKey === 'string' && turnstileSiteKey.trim() !== ''
+const errorMessage =
+  '送信できませんでした。入力内容をご確認のうえ、時間をおいてもう一度お試しください。'
 ---
 
 <Layout title={title} description={description} path="/contact" ogImage="">
   <div slot="main" class="static-page">
     <h1>お問い合わせ</h1>
-    
+
     <section>
       <h2>お問い合わせについて</h2>
       <p>biliotechをご覧いただき、ありがとうございます。</p>
-      <p>記事に関するご質問、ご感想、ご要望、その他お問い合わせがございましたら、以下の方法でご連絡ください。</p>
+      <p>
+        記事に関するご質問、記事の誤りのご指摘、お仕事のご依頼は、下のフォームから送れます。フォームが使えないときは、Xのダイレクトメッセージもご利用ください。
+      </p>
+    </section>
+
+    <section>
+      <h2>メールフォーム</h2>
+      <p id="contact-form-error" class="form-error" hidden role="alert">
+        {errorMessage}
+      </p>
+      <script is:inline>
+        ;(function () {
+          var params = new URLSearchParams(window.location.search)
+          if (params.get('error') !== '1') return
+          var el = document.getElementById('contact-form-error')
+          if (!el) return
+          el.hidden = false
+        })()
+      </script>
+
+      {
+        hasTurnstile ? (
+          <>
+          <form
+            class="contact-form"
+            method="post"
+            action="/api/contact"
+            accept-charset="UTF-8"
+            enctype="application/x-www-form-urlencoded"
+          >
+            <div class="contact-honeypot" aria-hidden="true">
+              <label for="website">Website</label>
+              <input
+                type="text"
+                id="website"
+                name="website"
+                tabindex="-1"
+                autocomplete="off"
+                value=""
+              />
+            </div>
+
+            <div class="field">
+              <label for="name">お名前</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                maxlength="100"
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="field">
+              <label for="email">メールアドレス</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+                inputmode="email"
+              />
+            </div>
+
+            <div class="field">
+              <label for="type">お問い合わせの種別</label>
+              <select id="type" name="type" required>
+                <option value="" disabled selected>
+                  選択してください
+                </option>
+                <option value="ご質問">ご質問</option>
+                <option value="記事の誤りのご指摘">記事の誤りのご指摘</option>
+                <option value="お仕事のご依頼">お仕事のご依頼</option>
+                <option value="その他">その他</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="message">お問い合わせ内容</label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                minlength="10"
+                maxlength="3000"
+                rows="8"
+                aria-describedby="message-hint"
+              ></textarea>
+              <p class="field-hint" id="message-hint">
+                10文字以上、3000文字以内で入力してください。
+              </p>
+            </div>
+
+            <div
+              class="cf-turnstile"
+              data-sitekey={turnstileSiteKey}
+              data-action="contact"
+            />
+
+            <p class="consent">
+              送信すると、お名前・メールアドレス・お問い合わせ内容を、返信と迷惑な自動送信の防止のために取り扱います。データベースには保存しません。詳しくは
+              <a href={getNavLink('/privacy')}>プライバシーポリシー</a>
+              をご覧ください。
+            </p>
+            <p class="form-note">送信時の確認にはJavaScriptが必要です。</p>
+            <button type="submit">送信する</button>
+          </form>
+          <script
+            is:inline
+            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer
+          />
+          </>
+        ) : (
+          <div class="form-notice">
+            <p class="placeholder-text">メールフォームはただいま準備中です</p>
+            <p class="placeholder-note">
+              公開の設定が終わるまで、下のX（旧Twitter）のダイレクトメッセージからご連絡ください。
+            </p>
+          </div>
+        )
+      }
     </section>
 
     <section>
       <h2>X（旧Twitter）のダイレクトメッセージ</h2>
-      <p>現在、お問い合わせはXのダイレクトメッセージ（DM）で受け付けております。</p>
+      <p>フォームのほかに、Xのダイレクトメッセージ（DM）でも受け付けています。</p>
       <div class="contact-box">
         <p><strong>X（旧Twitter）アカウント:</strong></p>
         <p class="contact-link">
           <a href="https://x.com/kaitobiliotech" target="_blank" rel="noopener noreferrer">@kaitobiliotech</a>
         </p>
-        <p class="contact-note">※ DMでのお問い合わせをお待ちしております</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>メールフォームでのお問い合わせ</h2>
-      <div class="form-placeholder">
-        <p class="placeholder-text">📧 メールフォームは現在準備中です</p>
-        <p class="placeholder-note">近日中にメールでのお問い合わせフォームを設置予定です。しばらくお待ちください。</p>
-        <!-- 
-          将来的にメールフォームまたはメールアドレスを追加する場合は、ここに記載してください。
-          例: contact@biliotech.com
-        -->
+        <p class="contact-note">※ DMでのお問い合わせもご利用いただけます</p>
       </div>
     </section>
 
@@ -46,7 +165,7 @@ const description = 'biliotechへのお問い合わせ方法について'
         <li>記事の内容に関する一般的なご質問は、記事のコメント欄もご利用いただけます。</li>
         <li>プライバシーポリシーや運営に関する情報は、<a href={getNavLink('/privacy')}>プライバシーポリシー</a>および<a href={getNavLink('/about')}>運営者情報</a>のページをご確認ください。</li>
         <li>お問い合わせ内容によっては、回答までにお時間をいただく場合がございます。</li>
-        <li>営業目的のお問い合わせはご遠慮ください。</li>
+        <li>セールスを目的とした一斉のご連絡はご遠慮ください。お仕事のご依頼は、フォームの種別からお送りください。</li>
       </ul>
     </section>
 
@@ -147,13 +266,15 @@ const description = 'biliotechへのお問い合わせ方法について'
     margin: 1rem 0;
   }
 
-  .contact-note {
+  .contact-note,
+  .form-note,
+  .field-hint {
     font-size: 0.9rem;
     color: #666;
-    margin-top: 1rem;
+    margin-top: 0.5rem;
   }
 
-  .form-placeholder {
+  .form-notice {
     background: #fff9e6;
     border: 2px dashed #ffb800;
     border-radius: 8px;
@@ -172,6 +293,88 @@ const description = 'biliotechへのお問い合わせ方法について'
   .placeholder-note {
     font-size: 0.95rem;
     color: #666;
+  }
+
+  .form-error {
+    background: #fff4f4;
+    border: 1px solid #c0392b;
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    color: #8d1d1d;
+  }
+
+  .form-error[hidden] {
+    display: none;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .contact-form .field label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.35rem;
+  }
+
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    background: #fff;
+    color: #222;
+  }
+
+  .contact-form textarea {
+    min-height: 10rem;
+    resize: vertical;
+  }
+
+  .contact-form input:focus-visible,
+  .contact-form select:focus-visible,
+  .contact-form textarea:focus-visible {
+    outline: 2px solid #3801ff;
+    outline-offset: 1px;
+  }
+
+  .contact-form button {
+    align-self: flex-start;
+    background: #3801ff;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .contact-form button:hover {
+    opacity: 0.85;
+  }
+
+  .consent {
+    font-size: 0.95rem;
+  }
+
+  .contact-honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .page-footer {
@@ -228,7 +431,7 @@ const description = 'biliotechへのお問い合わせ方法について'
     }
 
     .contact-box,
-    .form-placeholder {
+    .form-notice {
       padding: 1rem;
     }
   }

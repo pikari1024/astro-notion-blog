@@ -17,9 +17,16 @@ export interface Props {
   description: string
   path: string
   ogImage: string
+  robots?: string
 }
 
-const { title = '', description = '', path = '/', ogImage = '' } = Astro.props
+const {
+  title = '',
+  description = '',
+  path = '/',
+  ogImage = '',
+  robots = 'max-image-preview:large',
+} = Astro.props
 
 const database = await getDatabase()
 
@@ -61,7 +68,7 @@ if (database.Icon && database.Icon.Type === 'file') {
 <html lang="ja" prefix="og: https://ogp.me/ns#">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="max-image-preview:large" />
+    <meta name="robots" content={robots} />
     <meta charset="UTF-8" />
     <meta name="generator" content={Astro.generator} />
     <title>{siteTitle}</title>

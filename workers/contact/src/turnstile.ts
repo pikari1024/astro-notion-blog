@@ -1,0 +1,86 @@
+import {
+  MAX_TURNSTILE_TOKEN_LENGTH,
+  TURNSTILE_ACTION,
+  TURNSTILE_HOSTNAME,
+  TURNSTILE_TIMEOUT_MS,
+  TURNSTILE_VERIFY_URL,
+} from './constants'
+import { hasForbiddenChar } from './validate'
+
+export type TurnstileCode =
+  | 'ok'
+  | 'missing_token'
+  | 'timeout'
+  | 'http'
+  | 'bad_json'
+  | 'rejected'
+  | 'config'
+
+export function isUsableSecret(value: string | undefined): value is string {
+  if (typeof value !== 'string') return false
+  if (value.length === 0 || value.length > 4096) return false
+  return !hasForbiddenChar(value)
+}
+
+export function isPlausibleToken(token: string): boolean {
+  if (token.length === 0 || token.length > MAX_TURNSTILE_TOKEN_LENGTH) {
+    return false
+  }
+  return !hasForbiddenChar(token)
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isTimeout(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('name' in error)) {
+    return false
+  }
+  return error.name === 'TimeoutError' || error.name === 'AbortError'
+}
+
+export async function verifyTurnstile(
+  fetchImpl: typeof fetch,
+  input: { secret: string; token: string; remoteIp: string }
+): Promise<{ ok: true } | { ok: false; code: Exclude<TurnstileCode, 'ok'> }> {
+  if (!isUsableSecret(input.secret)) return { ok: false, code: 'config' }
+  if (!isPlausibleToken(input.token)) {
+    return { ok: false, code: 'missing_token' }
+  }
+
+  let response: Response
+  try {
+    response = await fetchImpl(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        secret: input.secret,
+        response: input.token,
+        remoteip: input.remoteIp,
+      }),
+      redirect: 'error',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS),
+    })
+  } catch (error) {
+    if (isTimeout(error)) return { ok: false, code: 'timeout' }
+    return { ok: false, code: 'http' }
+  }
+
+  if (!response.ok) return { ok: false, code: 'http' }
+
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch {
+    return { ok: false, code: 'bad_json' }
+  }
+  if (!isRecord(payload)) return { ok: false, code: 'bad_json' }
+  if (payload.success !== true) return { ok: false, code: 'rejected' }
+  if (payload.action !== TURNSTILE_ACTION) return { ok: false, code: 'rejected' }
+  if (payload.hostname !== TURNSTILE_HOSTNAME) {
+    return { ok: false, code: 'rejected' }
+  }
+  return { ok: true }
+}

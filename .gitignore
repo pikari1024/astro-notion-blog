@@ -34,3 +34,7 @@ public/notion/*
 !public/notion/.gitkeep
 
 .notion-cache
+
+# worker local state and secrets
+.wrangler/
+.dev.vars

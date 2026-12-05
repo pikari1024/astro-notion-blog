@@ -1,0 +1,58 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "biliotech-contact",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  // No public workers.dev URL. Pages calls this Worker through the CONTACT service binding.
+  "workers_dev": false,
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  // Sender allowlist only. CONTACT_FROM_EMAIL must be one of these addresses.
+  // Do not add destination_address or allowed_destination_addresses.
+  // The recipient and the Turnstile secret are named here so types and local
+  // dev know they exist. Values are never stored in this file:
+  //   npx wrangler secret put CONTACT_TO_EMAIL
+  //   npx wrangler secret put TURNSTILE_SECRET_KEY
+  "secrets": {
+    "required": ["CONTACT_TO_EMAIL", "TURNSTILE_SECRET_KEY"]
+  },
+  "vars": {
+    "CONTACT_FROM_EMAIL": "contact-form@biliotech.com"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["contact-form@biliotech.com"]
+    }
+  ],
+  // namespace_id must be unique in the Cloudflare account. Per-location approximate limits.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMIT_IP",
+      "namespace_id": "81001",
+      "simple": {
+        "limit": 3,
+        "period": 60
+      }
+    },
+    {
+      "name": "RATE_LIMIT_GLOBAL",
+      "namespace_id": "81002",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ]
+}
