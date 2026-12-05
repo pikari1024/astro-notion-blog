@@ -25,11 +25,17 @@ const { richTexts } = Astro.props
   .caption {
     display: flex;
     margin-top: 0.3rem;
-    font-size: 0.9rem;
+    font-size: 1rem;
     color: var(--accents-3);
     white-space: pre-wrap;
     word-break: break-word;
-    line-height: 1.4;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 430px) {
+    .caption {
+      font-size: 0.95rem;
+    }
   }
   .caption > div {
     flex-grow: 1;

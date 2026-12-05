@@ -197,7 +197,7 @@ if (database.Icon && database.Icon.Type === 'file') {
     color: #a80000 !important;
     padding: 0.1em;
     border-radius: 3px;
-    font-size: 0.85em;
+    font-size: 0.9em;
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
     font-weight: bold;
   }
@@ -211,41 +211,44 @@ if (database.Icon && database.Icon.Type === 'file') {
   }
 
   /* PC表示向けの基本サイズ調整（記事本文のみ。ヘッダー・一覧・サイドバーは対象外） */
-  .content ul {
+  .content ul:not(.line-numbers-rows) {
     font-size: 1.2rem !important;
   }
   .content ol {
-    font-size: 1.18rem !important;
+    font-size: 1.2rem !important;
   }
-  .content ul ul,
+  .content ul:not(.line-numbers-rows) ul,
   .content ol ul,
-  .content ul ol,
+  .content ul:not(.line-numbers-rows) ol,
   .content ol ol {
-    font-size: 1.13rem !important;
+    font-size: 1.15rem !important;
   }
   .content blockquote {
-    font-size: 1.18rem !important;
+    font-size: 1.2rem !important;
   }
   .content .to-do {
     font-size: 1.2rem !important;
   }
   .content .table table {
-    font-size: 1.18rem !important;
+    font-size: 1.2rem !important;
   }
   .content .callout {
-    font-size: 1.18rem !important;
+    font-size: 1.2rem !important;
+  }
+  .content .toggle {
+    font-size: 1.2rem !important;
   }
 
   @media (max-width: 430px) {
-    .content ul {
+    .content ul:not(.line-numbers-rows) {
       font-size: 1.05rem !important;
     }
     .content ol {
       font-size: 1.05rem !important;
     }
-    .content ul ul,
+    .content ul:not(.line-numbers-rows) ul,
     .content ol ul,
-    .content ul ol,
+    .content ul:not(.line-numbers-rows) ol,
     .content ol ol {
       font-size: 1.03rem !important;
     }
@@ -259,6 +262,9 @@ if (database.Icon && database.Icon.Type === 'file') {
       font-size: 1.05rem !important;
     }
     .content .callout {
+      font-size: 1.05rem !important;
+    }
+    .content .toggle {
       font-size: 1.05rem !important;
     }
   }
@@ -380,7 +386,7 @@ footer .footer-links {
   gap: 0.5rem;
   justify-content: center;
   align-items: center;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 footer .footer-links a {
@@ -399,7 +405,7 @@ footer .footer-links .separator {
 }
 
 footer .copyright {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: #666;
 }
 
@@ -475,7 +481,13 @@ footer .copyright {
       font-size: 0.8rem;
     }
     footer {
-      font-size: 0.8rem;
+      font-size: 0.95rem;
+    }
+    footer .footer-links {
+      font-size: 0.95rem;
+    }
+    footer .copyright {
+      font-size: 0.9rem;
     }
   }
 }

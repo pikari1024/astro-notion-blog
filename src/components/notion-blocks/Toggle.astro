@@ -29,6 +29,14 @@ const { block, headings } = Astro.props
 <style>
   .toggle {
     padding: 0.4rem;
+    font-size: 1.2rem;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 430px) {
+    .toggle {
+      font-size: 1.05rem;
+    }
   }
 
   .toggle > summary {
