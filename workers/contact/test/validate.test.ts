@@ -58,16 +58,29 @@ describe('validateContact', () => {
     expect(validateContact({ ...valid, name: '山田\u0000太郎' }).ok).toBe(false)
   })
 
-  it('enforces a simple email of at most 254 characters and rejects line breaks', () => {
-    const at254 = `${'a'.repeat(249)}@b.co`
-    const at255 = `${'a'.repeat(250)}@b.co`
+  it('enforces local-part and total length, and rejects line breaks', () => {
+    const local64 = 'a'.repeat(64)
+    const local65 = 'a'.repeat(65)
+    expect(validateContact({ ...valid, email: `${local64}@b.co` }).ok).toBe(
+      true
+    )
+    expect(validateContact({ ...valid, email: `${local65}@b.co` }).ok).toBe(
+      false
+    )
+
+    const label = 'a'.repeat(63)
+    // 64 + "@" + 63 + "." + 63 + "." + 58 + ".co" = 254
+    const at254 = `${local64}@${label}.${label}.${'a'.repeat(58)}.co`
+    // 64 + "@" + 63 + "." + 63 + "." + 59 + ".co" = 255
+    const at255 = `${local64}@${label}.${label}.${'a'.repeat(59)}.co`
     expect(at254).toHaveLength(254)
     expect(at255).toHaveLength(255)
     expect(validateContact({ ...valid, email: at254 }).ok).toBe(true)
     expect(validateContact({ ...valid, email: at255 }).ok).toBe(false)
     expect(validateContact({ ...valid, email: 'not-an-email' }).ok).toBe(false)
     expect(validateContact({ ...valid, email: 'a@b' }).ok).toBe(false)
-    expect(validateContact({ ...valid, email: 'a@b.c' }).ok).toBe(true)
+    expect(validateContact({ ...valid, email: 'a@b.c' }).ok).toBe(false)
+    expect(validateContact({ ...valid, email: 'a@b.co' }).ok).toBe(true)
     expect(validateContact({ ...valid, email: 'a b@c.co' }).ok).toBe(false)
     expect(validateContact({ ...valid, email: 'taro@example.com\n' }).ok).toBe(
       false
@@ -124,5 +137,30 @@ describe('validateContact', () => {
     expect(isMailbox('')).toBe(false)
     expect(isMailbox('owner@example.com\n')).toBe(false)
     expect(isMailbox('not-an-email')).toBe(false)
+  })
+
+  it('accepts one ordinary address, including plus-tag and dotted labels', () => {
+    expect(isMailbox('taro@example.com')).toBe(true)
+    expect(isMailbox('taro+tag@example.com')).toBe(true)
+    expect(isMailbox('first.last@mail-server.example.co.jp')).toBe(true)
+    expect(isMailbox('a@b.co')).toBe(true)
+  })
+
+  it('rejects commas, spaces, extra @, quotes, and consecutive dots', () => {
+    expect(isMailbox('foo@bar.com,evil.com')).toBe(false)
+    expect(isMailbox('foo@bar.com,x@y.z')).toBe(false)
+    expect(isMailbox('foo bar@example.com')).toBe(false)
+    expect(isMailbox('foo@bar com')).toBe(false)
+    expect(isMailbox('foo@bar.com;x@y.z')).toBe(false)
+    expect(isMailbox('foo@bar.com@evil.com')).toBe(false)
+    expect(isMailbox('"foo"@example.com')).toBe(false)
+    expect(isMailbox('foo@bar..com')).toBe(false)
+    expect(isMailbox('foo..bar@example.com')).toBe(false)
+    expect(isMailbox('.foo@example.com')).toBe(false)
+    expect(isMailbox('foo.@example.com')).toBe(false)
+    expect(isMailbox('foo@-bar.com')).toBe(false)
+    expect(isMailbox('foo@bar-.com')).toBe(false)
+    expect(isMailbox('foo@bar.c')).toBe(false)
+    expect(isMailbox('foo@bar')).toBe(false)
   })
 })

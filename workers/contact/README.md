@@ -67,7 +67,9 @@ Preview ではオリジン確認（`Origin` が `https://biliotech.com` であ�
 
 Turnstile ウィジェットのホスト名は `biliotech.com`、アクションは `contact` です。
 
-`functions/api/contact.ts` が `POST /api/contact` を Worker へ中継します。`public/_routes.json` は `/api/*` だけを Functions に渡し、それ以外のパスは静的ファイルのままです。
+`functions/api/contact.ts` が `POST /api/contact` を Worker へ中継します。POST 以外は 405 を返します。
+
+`functions/_middleware.ts` は本番用ホスト `astro-notion-blog202502.pages.dev` だけを `https://biliotech.com` へ 301 します（パスとクエリは維持）。プレビュー用の `*.astro-notion-blog202502.pages.dev` は対象外です。このため `public/_routes.json` は `/*` を Functions に含め、`/_astro/*` などの静的アセットは除外しています。
 
 ## レート制限
 
