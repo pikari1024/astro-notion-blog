@@ -17,16 +17,17 @@
 # - Google Analytics inline config for measurement ID G-GNJ9JMEPD4
 # - the header menu and search shortcut, which Astro inlines as modules
 # - the contact page's fixed error-message script
+# - the contact page's Turnstile explicit-render onload callback
 # - the layout's scroll-to-top script
 # If the measurement ID or those scripts change, rebuild and replace the hashes.
 # External scripts: same-origin bundles, gtag.js, and the Turnstile api.js.
 /contact
-  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com 'sha256-MKUSxyI9AORmw9ycmS/DicGLxuKo0xfloXVDJnwBgfg=' 'sha256-61qpTgSIm/0OEpW4J3khMnJo3GfucyIDUmLaL/Lpw9g=' 'sha256-LAmkx+HEBKSnAKN9kKBgGuLeNn4AAdApgKD3Jilgdgw=' 'sha256-YtomzAytCWSFO0fOOKdEBO3Ng06B9kneJ0qyq9m7dY0=' 'sha256-aoEbyuZHByYh70dIOTrIWMk0adz8cTdzxjKUJ6iPaz4='; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com 'sha256-MKUSxyI9AORmw9ycmS/DicGLxuKo0xfloXVDJnwBgfg=' 'sha256-61qpTgSIm/0OEpW4J3khMnJo3GfucyIDUmLaL/Lpw9g=' 'sha256-LAmkx+HEBKSnAKN9kKBgGuLeNn4AAdApgKD3Jilgdgw=' 'sha256-YtomzAytCWSFO0fOOKdEBO3Ng06B9kneJ0qyq9m7dY0=' 'sha256-aoEbyuZHByYh70dIOTrIWMk0adz8cTdzxjKUJ6iPaz4=' 'sha256-1eyR1B/J0rXNzzo5SJmFs/HOfBrqbKQ/0mwbj7XAHQs='; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /contact/
   ! Content-Security-Policy
-  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com 'sha256-MKUSxyI9AORmw9ycmS/DicGLxuKo0xfloXVDJnwBgfg=' 'sha256-61qpTgSIm/0OEpW4J3khMnJo3GfucyIDUmLaL/Lpw9g=' 'sha256-LAmkx+HEBKSnAKN9kKBgGuLeNn4AAdApgKD3Jilgdgw=' 'sha256-YtomzAytCWSFO0fOOKdEBO3Ng06B9kneJ0qyq9m7dY0=' 'sha256-aoEbyuZHByYh70dIOTrIWMk0adz8cTdzxjKUJ6iPaz4='; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com 'sha256-MKUSxyI9AORmw9ycmS/DicGLxuKo0xfloXVDJnwBgfg=' 'sha256-61qpTgSIm/0OEpW4J3khMnJo3GfucyIDUmLaL/Lpw9g=' 'sha256-LAmkx+HEBKSnAKN9kKBgGuLeNn4AAdApgKD3Jilgdgw=' 'sha256-YtomzAytCWSFO0fOOKdEBO3Ng06B9kneJ0qyq9m7dY0=' 'sha256-aoEbyuZHByYh70dIOTrIWMk0adz8cTdzxjKUJ6iPaz4=' 'sha256-1eyR1B/J0rXNzzo5SJmFs/HOfBrqbKQ/0mwbj7XAHQs='; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /contact/*
   ! Content-Security-Policy
-  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com 'sha256-MKUSxyI9AORmw9ycmS/DicGLxuKo0xfloXVDJnwBgfg=' 'sha256-61qpTgSIm/0OEpW4J3khMnJo3GfucyIDUmLaL/Lpw9g=' 'sha256-LAmkx+HEBKSnAKN9kKBgGuLeNn4AAdApgKD3Jilgdgw=' 'sha256-YtomzAytCWSFO0fOOKdEBO3Ng06B9kneJ0qyq9m7dY0=' 'sha256-aoEbyuZHByYh70dIOTrIWMk0adz8cTdzxjKUJ6iPaz4='; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+  Content-Security-Policy: script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com 'sha256-MKUSxyI9AORmw9ycmS/DicGLxuKo0xfloXVDJnwBgfg=' 'sha256-61qpTgSIm/0OEpW4J3khMnJo3GfucyIDUmLaL/Lpw9g=' 'sha256-LAmkx+HEBKSnAKN9kKBgGuLeNn4AAdApgKD3Jilgdgw=' 'sha256-YtomzAytCWSFO0fOOKdEBO3Ng06B9kneJ0qyq9m7dY0=' 'sha256-aoEbyuZHByYh70dIOTrIWMk0adz8cTdzxjKUJ6iPaz4=' 'sha256-1eyR1B/J0rXNzzo5SJmFs/HOfBrqbKQ/0mwbj7XAHQs='; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'

@@ -116,6 +116,7 @@ const errorMessage =
             </div>
 
             <div
+              id="contact-turnstile"
               class="cf-turnstile"
               data-sitekey={turnstileSiteKey}
               data-action="contact"
@@ -129,8 +130,9 @@ const errorMessage =
             <p class="form-note">送信時の確認にはJavaScriptが必要です。</p>
             <button type="submit">送信する</button>
           </form>
-          {/* data-cfasync must appear before src so Rocket Loader leaves this script alone. Attribute order is kept via set:html. */}
-          <Fragment set:html={'<script data-cfasync="false" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'} />
+          {/* data-cfasync must appear before src so Rocket Loader leaves these scripts alone. Attribute order is kept via set:html. The callback is defined first, and also runs immediately if api.js already loaded. */}
+          <Fragment set:html={'<script data-cfasync="false">(function(){var started=false;window.onloadTurnstileContact=function(){if(started)return;var el=document.getElementById("contact-turnstile");if(!el||!window.turnstile)return;started=true;try{window.turnstile.render(el,{sitekey:el.getAttribute("data-sitekey"),action:"contact","response-field-name":"cf-turnstile-response"})}catch(e){started=false}};if(window.turnstile)window.onloadTurnstileContact()})();</script>'} />
+          <Fragment set:html={'<script data-cfasync="false" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onloadTurnstileContact" async defer></script>'} />
           </>
         ) : (
           <div class="form-notice">
