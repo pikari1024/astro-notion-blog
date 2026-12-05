@@ -1,5 +1,5 @@
 ---
-import { getNavLink } from '../lib/blog-helpers'
+import { getNavLink, getTagLink } from '../lib/blog-helpers'
 import { getAllTags } from '../lib/notion/client'
 
 const tags = await getAllTags()
@@ -21,7 +21,7 @@ const topTags = tags.slice(0, 5)
         <ul class="nav-links">
           {topTags.map((tag) => (
             <li>
-              <a href={getNavLink(`/posts/tag/${tag.name}`)}>{tag.name}</a>
+              <a href={getTagLink(tag.name)}>{tag.name}</a>
             </li>
           ))}
         </ul>

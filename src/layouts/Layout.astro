@@ -1,5 +1,9 @@
 ---
-import { PUBLIC_GA_TRACKING_ID, ENABLE_LIGHTBOX } from '../server-constants.ts'
+import {
+  PUBLIC_GA_TRACKING_ID,
+  ENABLE_LIGHTBOX,
+  SITE_DESCRIPTION,
+} from '../server-constants.ts'
 import { getDatabase } from '../lib/notion/client.ts'
 import { getNavLink, getStaticFilePath, filePath } from '../lib/blog-helpers.ts'
 import '../styles/syntax-coloring.css'
@@ -22,7 +26,8 @@ const database = await getDatabase()
 const siteName = 'biliotech'
 // 記事ページは「記事タイトル | biliotech」、トップ等(title未指定)はサイト名のみ
 const siteTitle = title ? `${title} | ${siteName}` : siteName
-const siteDescription = description ? description : database.Description
+const siteDescription =
+  description?.trim() || database.Description?.trim() || SITE_DESCRIPTION
 const siteURL = new URL(getNavLink(path), Astro.site).toString()
 const siteOGImage = new URL(
   getStaticFilePath('/og_image.png'),

@@ -54,7 +54,8 @@ const currentTag = posts[0].Tags.find((t) => t.name === tag)
 
 <BlogLayout
   title={`${tag}の記事一覧 - ${page}ページ目`}
-  path={`/posts/tag/${tag}/page/${page}`}
+  description={`${tag}の記事一覧 ${page}ページ目です。`}
+  path={`/posts/tag/${tag}/page/${page}/`}
   posts={posts}
   rankedPosts={rankedPosts}
   tags={tags}

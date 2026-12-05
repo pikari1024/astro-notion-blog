@@ -5,10 +5,6 @@
 /feed
   Content-Type: application/rss+xml; charset=utf-8
 
-# ads.txt - ensure it's served as plain text
-/ads.txt
-  Content-Type: text/plain; charset=utf-8
-
 # robots.txt - ensure it's served as plain text
 /robots.txt
   Content-Type: text/plain; charset=utf-8

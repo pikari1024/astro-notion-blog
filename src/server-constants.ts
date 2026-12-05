@@ -7,6 +7,9 @@ export const BASE_PATH =
   import.meta.env.BASE_PATH || process.env.BASE_PATH || '' // <- Set sub directory path if you want. e.g. /docs/
 
 export const PUBLIC_GA_TRACKING_ID = import.meta.env.PUBLIC_GA_TRACKING_ID
+// Notion のデータベース説明が空のときのサイト説明。トップの meta description と RSS で共用する。
+export const SITE_DESCRIPTION =
+  'biliotechは、テクノロジー、AI活用、ビジネス、ライフスタイルに関する情報を発信する技術ブログです。'
 export const NUMBER_OF_POSTS_PER_PAGE = 10
 export const REQUEST_TIMEOUT_MS = parseInt(
   import.meta.env.REQUEST_TIMEOUT_MS || '10000',
