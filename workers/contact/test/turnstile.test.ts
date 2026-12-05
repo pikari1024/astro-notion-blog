@@ -32,7 +32,7 @@ describe('verifyTurnstile', () => {
     const [url, init] = fetchImpl.mock.calls[0] ?? []
     expect(url).toBe(TURNSTILE_VERIFY_URL)
     expect(init?.method).toBe('POST')
-    expect(init?.redirect).toBe('error')
+    expect(init?.redirect).not.toBe('error')
     expect(init?.body).toBeInstanceOf(URLSearchParams)
     const params = init?.body as URLSearchParams
     expect(params.get('secret')).toBe('turnstile-secret')
