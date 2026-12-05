@@ -107,7 +107,7 @@ export async function handleContact(
     return redirectTo(ERROR_URL)
   }
 
-  // 4. At most 16 KiB, from Content-Length and from the bytes read.
+  // 4. No larger than the encoded maximum of the accepted fields.
   if (!contentLengthAllowed(request.headers.get('content-length'))) {
     logResult('body_size')
     await discardBody(request)

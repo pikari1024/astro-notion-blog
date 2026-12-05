@@ -154,7 +154,22 @@ describe('handleContact', () => {
     expect(JSON.parse(logs[0] ?? '{}')).toEqual({ result: 'fetch_site' })
   })
 
-  it('rejects a body over 16 KiB without sending', async () => {
+  it('accepts a 3000-character Japanese message', async () => {
+    captureLogs()
+    const { env, sent } = createEnv()
+    const fetchImpl = vi.fn(async () => turnstileOk())
+    const message = 'あ'.repeat(3000)
+    const response = await handleContact(
+      post(form({ name: 'あ'.repeat(100), message })),
+      env,
+      { fetchImpl }
+    )
+    expect(response.headers.get('location')).toBe(THANKS_URL)
+    expect(sent).toHaveLength(1)
+    expect(JSON.parse(logs[0] ?? '{}')).toEqual({ result: 'send_ok' })
+  })
+
+  it('rejects a body over the encoded ceiling without sending', async () => {
     captureLogs()
     const { env, sent, limits } = createEnv()
     const response = await handleContact(post('a'.repeat(MAX_BODY_BYTES + 1)), env)

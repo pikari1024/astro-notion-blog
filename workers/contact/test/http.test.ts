@@ -67,7 +67,7 @@ describe('request checks', () => {
     expect(isFormUrlEncoded(null)).toBe(false)
   })
 
-  it('rejects a Content-Length above 16 KiB or that is not an integer', () => {
+  it('rejects a Content-Length above the encoded field ceiling', () => {
     expect(contentLengthAllowed(null)).toBe(true)
     expect(contentLengthAllowed(String(MAX_BODY_BYTES))).toBe(true)
     expect(contentLengthAllowed(String(MAX_BODY_BYTES + 1))).toBe(false)
@@ -102,7 +102,31 @@ describe('request checks', () => {
     )
   })
 
-  it('stops reading once the body passes 16 KiB', async () => {
+  it('accepts the largest valid form body and stops past that ceiling', async () => {
+    const fourByte = '𠀋'
+    const email = `${fourByte.repeat(249)}@${fourByte.repeat(2)}.${fourByte}`
+    const params = new URLSearchParams({
+      website: '',
+      name: fourByte.repeat(100),
+      email,
+      type: '記事の誤りのご指摘',
+      message: fourByte.repeat(3000),
+      'cf-turnstile-response': '%'.repeat(2048),
+    })
+    const encoded = new TextEncoder().encode(params.toString())
+    expect(encoded.byteLength).toBeLessThanOrEqual(MAX_BODY_BYTES)
+    expect(encoded.byteLength).toBeGreaterThan(16 * 1024)
+
+    const japanese = new URLSearchParams({
+      name: '山田太郎',
+      email: 'taro@example.com',
+      type: 'ご質問',
+      message: 'あ'.repeat(3000),
+      'cf-turnstile-response': 'turnstile-token',
+    })
+    const japaneseBytes = new TextEncoder().encode(japanese.toString())
+    expect(japaneseBytes.byteLength).toBeLessThanOrEqual(MAX_BODY_BYTES)
+    expect(japaneseBytes.byteLength).toBeGreaterThan(16 * 1024)
     const atLimit = new Uint8Array(MAX_BODY_BYTES)
     const over = new Uint8Array(MAX_BODY_BYTES + 1)
     const streamOf = (bytes: Uint8Array) =>
