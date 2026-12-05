@@ -41,8 +41,9 @@ const [posts, rankedPosts, tags, numberOfPages] = await Promise.all([
 ---
 
 <BlogLayout
-  title="ブログ"
-  path="/"
+  title={`ブログ記事一覧 - ${page}ページ目`}
+  description={`biliotechのブログ記事一覧 ${page}ページ目です。`}
+  path={`/posts/page/${page}/`}
   posts={posts}
   rankedPosts={rankedPosts}
   tags={tags}

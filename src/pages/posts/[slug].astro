@@ -94,7 +94,7 @@ if (post.FeaturedImage && post.FeaturedImage.Url) {
 
 <Layout
   title={post.Title}
-  description={post.Excerpt}
+  description={post.Excerpt?.trim() || `${post.Title}の記事です。`}
   path={getPostLink(post.Slug)}
   ogImage={ogImage}
 >

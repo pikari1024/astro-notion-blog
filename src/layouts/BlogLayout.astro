@@ -11,6 +11,8 @@ import BlogTagsLink from '../components/BlogTagsLink.astro'
 import styles from '../styles/blog.module.css'
 
 const {
+    title = '',
+    description = '',
     path,
     posts,
     rankedPosts,
@@ -22,7 +24,7 @@ const {
 } = Astro.props
 ---
 
-<Layout path={path}>
+<Layout title={title} description={description} path={path} ogImage="">
     <div slot="main" class={styles.main}>
         <slot name="header" />
 

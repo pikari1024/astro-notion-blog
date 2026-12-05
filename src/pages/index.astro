@@ -1,5 +1,5 @@
 ---
-import { NUMBER_OF_POSTS_PER_PAGE } from '../server-constants.ts'
+import { NUMBER_OF_POSTS_PER_PAGE, SITE_DESCRIPTION } from '../server-constants.ts'
 import {
   getPosts,
   getRankedPosts,
@@ -29,7 +29,8 @@ const [posts, rankedPosts, tags, numberOfPages] = await Promise.all([
 ---
 
 <BlogLayout
-  title="ブログ"
+  title=""
+  description={SITE_DESCRIPTION}
   path="/"
   posts={posts}
   rankedPosts={rankedPosts}

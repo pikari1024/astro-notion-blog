@@ -130,32 +130,47 @@ export const getStaticFilePath = (path: string): string => {
   return pathJoin(BASE_PATH, path)
 }
 
+// Cloudflare Pages serves each page from a directory index, so the URL that
+// returns 200 has a trailing slash. The slashless form is a 308 redirect.
+const ensureTrailingSlash = (path: string): string => {
+  if (!path || path === '/') {
+    return '/'
+  }
+  return path.endsWith('/') ? path : `${path}/`
+}
+
 export const getNavLink = (nav: string) => {
   if ((!nav || nav === '/') && BASE_PATH) {
-    return pathJoin(BASE_PATH, '') + '/'
+    return ensureTrailingSlash(pathJoin(BASE_PATH, '') + '/')
   }
 
-  return pathJoin(BASE_PATH, nav)
+  return ensureTrailingSlash(pathJoin(BASE_PATH, nav))
 }
 
 export const getPostLink = (slug: string) => {
-  return pathJoin(BASE_PATH, `/posts/${slug}`)
+  return ensureTrailingSlash(pathJoin(BASE_PATH, `/posts/${slug}`))
 }
 
 export const getTagLink = (tag: string) => {
-  return pathJoin(BASE_PATH, `/posts/tag/${encodeURIComponent(tag)}`)
+  return ensureTrailingSlash(
+    pathJoin(BASE_PATH, `/posts/tag/${encodeURIComponent(tag)}`)
+  )
 }
 
 export const getPageLink = (page: number, tag: string) => {
   if (page === 1) {
-    return tag ? getTagLink(tag) : pathJoin(BASE_PATH, '/')
+    return tag ? getTagLink(tag) : ensureTrailingSlash(pathJoin(BASE_PATH, '/'))
   }
   return tag
-    ? pathJoin(
-      BASE_PATH,
-      `/posts/tag/${encodeURIComponent(tag)}/page/${page.toString()}`
-    )
-    : pathJoin(BASE_PATH, `/posts/page/${page.toString()}`)
+    ? ensureTrailingSlash(
+        pathJoin(
+          BASE_PATH,
+          `/posts/tag/${encodeURIComponent(tag)}/page/${page.toString()}`
+        )
+      )
+    : ensureTrailingSlash(
+        pathJoin(BASE_PATH, `/posts/page/${page.toString()}`)
+      )
 }
 
 export const getDateStr = (date: string) => {

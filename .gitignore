@@ -5,6 +5,9 @@ dist/
 # generated types
 .astro/
 
+# nx cache
+.nx/
+
 # dependencies
 node_modules/
 
