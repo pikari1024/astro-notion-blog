@@ -129,12 +129,8 @@ const errorMessage =
             <p class="form-note">送信時の確認にはJavaScriptが必要です。</p>
             <button type="submit">送信する</button>
           </form>
-          <script
-            is:inline
-            src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-            async
-            defer
-          />
+          {/* data-cfasync must appear before src so Rocket Loader leaves this script alone. Attribute order is kept via set:html. */}
+          <Fragment set:html={'<script data-cfasync="false" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>'} />
           </>
         ) : (
           <div class="form-notice">
