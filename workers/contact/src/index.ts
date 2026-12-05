@@ -166,7 +166,7 @@ export async function handleContact(
     remoteIp: ip,
   })
   if (!turnstile.ok) {
-    logResult(turnstileResult(turnstile.code))
+    logResult(turnstileResult(turnstile.code), undefined, turnstile.errors)
     return redirectTo(ERROR_URL)
   }
 
