@@ -129,4 +129,24 @@ describe('verifyTurnstile', () => {
       })
     ).toEqual({ ok: false, code: 'http' })
   })
+
+  it('reads siteverify error-codes from an HTTP 400 body as rejected', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(
+        { success: false, 'error-codes': ['invalid-input-secret'] },
+        400
+      )
+    )
+    expect(
+      await verifyTurnstile(fetchImpl, {
+        secret: 's',
+        token: 'token',
+        remoteIp: '203.0.113.10',
+      })
+    ).toEqual({
+      ok: false,
+      code: 'rejected',
+      errors: ['invalid-input-secret'],
+    })
+  })
 })
