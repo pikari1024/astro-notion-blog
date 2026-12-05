@@ -1,5 +1,7 @@
-// Pages Function for POST /api/contact only.
-// public/_routes.json limits Functions to /api/*, so the rest of the site stays static.
+// Pages Function for POST /api/contact only. Other methods get 405.
+// public/_routes.json includes /* so the root middleware can redirect the
+// production pages.dev host; static assets are excluded. This function still
+// only handles /api/contact.
 // The CONTACT service binding is not in this repo. Add it in the Pages project
 // settings (Settings → Functions → Service bindings): variable name CONTACT,
 // service biliotech-contact. Without that binding every submission fails closed.
@@ -28,6 +30,16 @@ function redirectError(): Response {
 }
 
 export async function onRequest(context: ContactContext): Promise<Response> {
+  if (context.request.method !== 'POST') {
+    return new Response(null, {
+      status: 405,
+      headers: {
+        allow: 'POST',
+        'cache-control': 'no-store',
+      },
+    })
+  }
+
   const contact = context.env.CONTACT
   if (!contact) {
     console.log(JSON.stringify({ result: 'binding' }))

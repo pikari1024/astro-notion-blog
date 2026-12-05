@@ -23,7 +23,26 @@ export interface ValidContact {
 
 export type ValidationCode = 'name' | 'email' | 'type' | 'message'
 
-const MAILBOX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+/**
+ * One unquoted mailbox: a single "@", no spaces or commas, no consecutive
+ * dots, and ordinary local / domain labels (plus-addressing is allowed).
+ */
+const LOCAL_PART = /^[A-Za-z0-9](?:[A-Za-z0-9_+-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9_+-]*[A-Za-z0-9])?)*$/
+const DOMAIN_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/
+const TLD = /^[A-Za-z]{2,}$/
+
+function isDomainName(domain: string): boolean {
+  if (domain.length === 0 || domain.length > 253) return false
+  if (domain.includes('..')) return false
+  const labels = domain.split('.')
+  if (labels.length < 2) return false
+  const tld = labels[labels.length - 1]
+  if (!TLD.test(tld)) return false
+  return labels.every(
+    (label) =>
+      label.length > 0 && label.length <= 63 && DOMAIN_LABEL.test(label)
+  )
+}
 
 export function charLength(value: string): number {
   return Array.from(value).length
@@ -63,7 +82,17 @@ export function sanitizeMessage(input: string): string {
 export function isMailbox(value: string): boolean {
   if (value.length === 0 || charLength(value) > 254) return false
   if (hasForbiddenChar(value)) return false
-  return MAILBOX.test(value)
+  if (value.includes(' ') || value.includes(',') || value.includes(';')) {
+    return false
+  }
+  if (value.includes('..')) return false
+  const separator = value.indexOf('@')
+  if (separator <= 0 || separator !== value.lastIndexOf('@')) return false
+  const local = value.slice(0, separator)
+  const domain = value.slice(separator + 1)
+  if (local.length === 0 || local.length > 64) return false
+  if (!LOCAL_PART.test(local)) return false
+  return isDomainName(domain)
 }
 
 export function isInquiryType(value: string): value is InquiryType {
