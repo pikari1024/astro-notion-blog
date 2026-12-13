@@ -16,6 +16,8 @@ export interface Post {
   Excerpt: string
   FeaturedImage: FileObject | null
   Rank: number
+  // True only when the Notion checkbox `Unlisted` is checked. Missing or unchecked stays public.
+  Unlisted: boolean
 }
 
 export interface Block {

@@ -13,7 +13,12 @@ const { pageId } = Astro.props
 
 let post: Post = null
 if (pageId) {
-  post = await getPostByPageId(pageId)
+  const found = await getPostByPageId(pageId)
+  // Page mentions are a public link. Unlisted targets stay unresolved so a
+  // normal article cannot reveal their title or URL.
+  if (found && !found.Unlisted) {
+    post = found
+  }
 }
 ---
 

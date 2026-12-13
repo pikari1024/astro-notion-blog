@@ -4,7 +4,23 @@ import CoverImageDownloader from './src/integrations/cover-image-downloader';
 import CustomIconDownloader from './src/integrations/custom-icon-downloader';
 import FeaturedImageDownloader from './src/integrations/featured-image-downloader';
 import PublicNotionCopier from './src/integrations/public-notion-copier';
+import UnlistedRobotsHeaders from './src/integrations/unlisted-robots-headers';
 import sitemap from '@astrojs/sitemap';
+import {
+  readUnlistedSlugs,
+  shouldIncludeInSitemap,
+} from './src/lib/visibility';
+
+// The slug list is written by getAllPosts() during astro:build:start, before
+// @astrojs/sitemap runs its filter at astro:build:done. Read it lazily so a
+// missing file fails the build instead of publishing unlisted URLs.
+let cachedUnlistedSlugs;
+const loadUnlistedSlugs = () => {
+  if (!cachedUnlistedSlugs) {
+    cachedUnlistedSlugs = readUnlistedSlugs();
+  }
+  return cachedUnlistedSlugs;
+};
 
 const getSite = function () {
   if (CUSTOM_DOMAIN) {
@@ -42,7 +58,9 @@ export default defineConfig({
     FeaturedImageDownloader(),
     PublicNotionCopier(),
     sitemap({
-      filter: (page) => !page.includes('/contact/thanks'),
+      filter: (page) =>
+        shouldIncludeInSitemap(page, loadUnlistedSlugs(), BASE_PATH),
     }),
+    UnlistedRobotsHeaders(),
   ],
 });

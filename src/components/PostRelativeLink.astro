@@ -4,8 +4,8 @@ import { getNavLink, getPostLink } from '../lib/blog-helpers.ts'
 import PostTags from './PostTags.astro'
 
 export interface Props {
-  prevPost: Post
-  nextPost: Post
+  prevPost: Post | null
+  nextPost: Post | null
 }
 
 const { prevPost, nextPost } = Astro.props
