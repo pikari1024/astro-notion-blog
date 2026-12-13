@@ -13,6 +13,13 @@ export function unlistedSlugsFile(cwd = process.cwd()): string {
   )
 }
 
+export function unlistedPageIdsFile(cwd = process.cwd()): string {
+  return path.join(
+    cwd,
+    'node_modules/.cache/astro-notion-blog/unlisted-page-ids.json'
+  )
+}
+
 export function isPublishedCheckbox(value: boolean | undefined): boolean {
   return value === true
 }
@@ -198,25 +205,48 @@ export function writeUnlistedSlugs(
   fs.writeFileSync(filePath, `${JSON.stringify(unique)}\n`)
 }
 
-export function readUnlistedSlugs(filePath = unlistedSlugsFile()): Set<string> {
+export function writeUnlistedPageIds(
+  pageIds: readonly string[],
+  filePath = unlistedPageIdsFile()
+): void {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true })
+  const unique = [...new Set(pageIds.filter((id) => id.length > 0))].sort()
+  fs.writeFileSync(filePath, `${JSON.stringify(unique)}\n`)
+}
+
+export function readUnlistedPageIds(
+  filePath = unlistedPageIdsFile()
+): Set<string> {
+  return readStringSet(
+    filePath,
+    'Unlisted page id list was not written. Refusing to publish the Notion block cache.'
+  )
+}
+
+function readStringSet(filePath: string, missingMessage: string): Set<string> {
   if (!fs.existsSync(filePath)) {
-    throw new Error(
-      `Unlisted slug list was not written (${filePath}). Refusing to build a sitemap that might include unlisted posts.`
-    )
+    throw new Error(`${missingMessage} (${filePath})`)
   }
   let parsed: unknown
   try {
     parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
   } catch (err) {
     throw new Error(
-      `Unlisted slug list is invalid (${filePath}): ${err instanceof Error ? err.message : String(err)}`
+      `Unlisted list is invalid (${filePath}): ${err instanceof Error ? err.message : String(err)}`
     )
   }
   if (
     !Array.isArray(parsed) ||
-    parsed.some((slug) => typeof slug !== 'string')
+    parsed.some((entry) => typeof entry !== 'string')
   ) {
-    throw new Error(`Unlisted slug list is invalid (${filePath}).`)
+    throw new Error(`Unlisted list is invalid (${filePath}).`)
   }
   return new Set(parsed)
+}
+
+export function readUnlistedSlugs(filePath = unlistedSlugsFile()): Set<string> {
+  return readStringSet(
+    filePath,
+    'Unlisted slug list was not written. Refusing to build a sitemap that might include unlisted posts.'
+  )
 }

@@ -66,6 +66,7 @@ import {
   postsWithTag,
   readPostFlags,
   tagsFromListedPosts,
+  writeUnlistedPageIds,
   writeUnlistedSlugs,
 } from '../visibility'
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -76,23 +77,30 @@ const client = new Client({
 })
 
 let postsCache: Post[] | null = null
+let unlistedPageIdsCache: string[] | null = null
 let dbCache: Database | null = null
 
 const numberOfRetry = 6
 
+function _recordUnlistedPosts(posts: readonly Post[]): void {
+  const unlisted = posts.filter((post) => post.Unlisted)
+  writeUnlistedSlugs(unlisted.map((post) => post.Slug))
+  // Page ids come from every Published query row, including rows that are
+  // not valid posts. A later cache hit must not shrink that set.
+  writeUnlistedPageIds(
+    unlistedPageIdsCache ?? unlisted.map((post) => post.PageId)
+  )
+}
+
 function _rememberPosts(posts: Post[]): Post[] {
   postsCache = posts
-  writeUnlistedSlugs(
-    posts.filter((post) => post.Unlisted).map((post) => post.Slug)
-  )
+  _recordUnlistedPosts(posts)
   return posts
 }
 
 export async function getAllPosts(): Promise<Post[]> {
   if (postsCache !== null) {
-    writeUnlistedSlugs(
-      postsCache.filter((post) => post.Unlisted).map((post) => post.Slug)
-    )
+    _recordUnlistedPosts(postsCache)
     return Promise.resolve(postsCache)
   }
 
@@ -160,6 +168,10 @@ export async function getAllPosts(): Promise<Post[]> {
 
     params['start_cursor'] = res.next_cursor as string
   }
+
+  unlistedPageIdsCache = results
+    .filter((pageObject) => readPostFlags(pageObject.properties).unlisted)
+    .map((pageObject) => pageObject.id)
 
   return _rememberPosts(
     results

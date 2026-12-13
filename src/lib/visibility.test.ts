@@ -14,11 +14,14 @@ import {
   postSlugFromPageUrl,
   postsWithTag,
   readPostFlags,
+  readUnlistedPageIds,
   readUnlistedSlugs,
   robotsMetaContent,
   shouldIncludeInSitemap,
   tagsFromListedPosts,
+  unlistedPageIdsFile,
   unlistedRobotsHeaderBlock,
+  writeUnlistedPageIds,
   writeUnlistedSlugs,
 } from './visibility.ts'
 
@@ -293,7 +296,7 @@ test('robots header block does not repeat CSP and merges without changing it', (
   )
 })
 
-test('unlisted slug file round-trips sorted unique slugs', () => {
+test('unlisted slug and page id files round-trip sorted unique values', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'unlisted-slugs-'))
   const filePath = path.join(dir, 'unlisted-slugs.json')
   writeUnlistedSlugs(['b', 'a', 'a'], filePath)
@@ -304,6 +307,15 @@ test('unlisted slug file round-trips sorted unique slugs', () => {
   assert.throws(() => readUnlistedSlugs(filePath))
   fs.writeFileSync(filePath, '{"slug":"secret"}\n')
   assert.throws(() => readUnlistedSlugs(filePath))
+
+  const idPath = path.join(dir, 'unlisted-page-ids.json')
+  writeUnlistedPageIds(['page-b', '', 'page-a', 'page-a'], idPath)
+  assert.deepEqual([...readUnlistedPageIds(idPath)], ['page-a', 'page-b'])
+  assert.equal(
+    path.basename(unlistedPageIdsFile('/tmp/project')),
+    'unlisted-page-ids.json'
+  )
+  assert.match(unlistedPageIdsFile('/tmp/project'), /unlisted-page-ids\.json$/)
 })
 
 test('astro sitemap filter is wired to the unlisted slug list', () => {

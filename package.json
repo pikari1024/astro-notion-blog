@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint --ext .js,.ts,.astro src",
-    "test": "node --test src/lib/visibility.test.ts src/lib/notion-file.test.ts",
+    "test": "node --test src/lib/visibility.test.ts src/lib/notion-file.test.ts scripts/public-notion-cache.test.cjs",
     "format": "npx prettier --write .",
     "cache:fetch": "node scripts/blog-contents-cache.cjs",
     "cache:purge": "nx reset && rm -rf node_modules/.cache/astro-notion-blog/*",
