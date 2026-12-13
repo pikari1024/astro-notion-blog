@@ -1,6 +1,7 @@
 ---
 import * as interfaces from '../../lib/interfaces'
 import { filePath } from '../../lib/blog-helpers'
+import { resolveFileBlockLink } from '../../lib/notion-file'
 import Caption from './Caption.astro'
 
 export interface Props {
@@ -8,57 +9,73 @@ export interface Props {
 }
 
 const { block } = Astro.props
-
-let url: URL
-try {
-  url = new URL(block.File?.External?.Url || block.File?.File?.Url)
-} catch (err) {
-  console.error(`Invalid file URL. error: ${err}`)
-}
-
-const filename = decodeURIComponent(url.pathname.split('/').slice(-1)[0])
+const link = resolveFileBlockLink({
+  externalUrl: block.File?.External?.Url,
+  notionFileUrl: block.File?.File?.Url,
+  toPublicPath: (url) => filePath(url),
+})
 ---
 
 <div class="file">
-  <div>
-    {
-      url && (
-        <a
-          href={block.File.External ? url.String() : filePath(url)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img
-            src="https://www.notion.so/icons/document_gray.svg"
-            alt="File icon in a file block"
-          />{' '}
-          {filename}
-        </a>
-      )
-    }
-  </div>
-  <Caption richTexts={block.File.Caption} />
+  {
+    link && (
+      <a
+        class="file-download"
+        href={link.href}
+        download={link.downloadFilename}
+        target={link.openInNewTab ? '_blank' : undefined}
+        rel={link.openInNewTab ? 'noopener noreferrer' : undefined}
+      >
+        <span class="file-badge">{link.extensionLabel}</span>
+        <span class="file-body">
+          <span class="file-name">{link.filename}</span>
+          <span class="file-action">{link.actionLabel}</span>
+        </span>
+      </a>
+    )
+  }
+  {block.File?.Caption && <Caption richTexts={block.File.Caption} />}
 </div>
 
 <style>
-  .file {
-  }
-
-  .file a {
-    display: block;
-    padding: 0.5rem 0.2rem 0.4rem;
-    border-radius: var(--radius);
+  .file-download {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.4rem 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
     color: var(--fg);
-    font-weight: 500;
-    line-height: 1.4rem;
+    text-decoration: none;
+    line-height: 1.4;
   }
-  .file a:hover {
-    background-color: #eee;
+  .file-download:hover {
+    background-color: #f3f0ff;
   }
-
-  .file a img {
-    width: 1.3rem;
-    height: 1.3rem;
-    vertical-align: sub;
+  .file-badge {
+    flex-shrink: 0;
+    padding: 0.2rem 0.45rem;
+    border-radius: 4px;
+    background: #3801ff;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .file-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .file-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .file-action {
+    color: #3801ff;
+    font-size: 0.95rem;
+    font-weight: 600;
   }
 </style>

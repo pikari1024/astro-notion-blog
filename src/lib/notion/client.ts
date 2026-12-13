@@ -54,6 +54,21 @@ import type {
   Mention,
   Reference,
 } from '../interfaces'
+import {
+  attachmentFilename,
+  contentTypeFromHeader,
+  shouldStripImageMetadata,
+} from '../notion-file'
+import {
+  listedPosts,
+  numberOfPages,
+  paginate,
+  postsWithTag,
+  readPostFlags,
+  tagsFromListedPosts,
+  writeUnlistedPageIds,
+  writeUnlistedSlugs,
+} from '../visibility'
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 import { Client, APIResponseError } from '@notionhq/client'
 
@@ -62,12 +77,30 @@ const client = new Client({
 })
 
 let postsCache: Post[] | null = null
+let unlistedPageIdsCache: string[] | null = null
 let dbCache: Database | null = null
 
 const numberOfRetry = 6
 
+function _recordUnlistedPosts(posts: readonly Post[]): void {
+  const unlisted = posts.filter((post) => post.Unlisted)
+  writeUnlistedSlugs(unlisted.map((post) => post.Slug))
+  // Page ids come from every Published query row, including rows that are
+  // not valid posts. A later cache hit must not shrink that set.
+  writeUnlistedPageIds(
+    unlistedPageIdsCache ?? unlisted.map((post) => post.PageId)
+  )
+}
+
+function _rememberPosts(posts: Post[]): Post[] {
+  postsCache = posts
+  _recordUnlistedPosts(posts)
+  return posts
+}
+
 export async function getAllPosts(): Promise<Post[]> {
   if (postsCache !== null) {
+    _recordUnlistedPosts(postsCache)
     return Promise.resolve(postsCache)
   }
 
@@ -84,7 +117,9 @@ export async function getAllPosts(): Promise<Post[]> {
         {
           property: 'Date',
           date: {
-            on_or_before: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }), // JST date (YYYY-MM-DD)
+            on_or_before: new Date().toLocaleDateString('sv-SE', {
+              timeZone: 'Asia/Tokyo',
+            }), // JST date (YYYY-MM-DD)
           },
         },
       ],
@@ -108,7 +143,12 @@ export async function getAllPosts(): Promise<Post[]> {
           )) as responses.QueryDatabaseResponse
         } catch (error: unknown) {
           if (error instanceof APIResponseError) {
-            if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+            if (
+              error.status &&
+              error.status >= 400 &&
+              error.status < 500 &&
+              error.status !== 429
+            ) {
               bail(error)
             }
           }
@@ -129,19 +169,30 @@ export async function getAllPosts(): Promise<Post[]> {
     params['start_cursor'] = res.next_cursor as string
   }
 
-  postsCache = results
-    .filter((pageObject) => _validPageObject(pageObject))
-    .map((pageObject) => _buildPost(pageObject))
-  return postsCache
+  unlistedPageIdsCache = results
+    .filter((pageObject) => readPostFlags(pageObject.properties).unlisted)
+    .map((pageObject) => pageObject.id)
+
+  return _rememberPosts(
+    results
+      .filter((pageObject) => _validPageObject(pageObject))
+      .filter((pageObject) => readPostFlags(pageObject.properties).published)
+      .map((pageObject) => _buildPost(pageObject))
+  )
+}
+
+export async function getListedPosts(): Promise<Post[]> {
+  const allPosts = await getAllPosts()
+  return listedPosts(allPosts)
 }
 
 export async function getPosts(pageSize = 10): Promise<Post[]> {
-  const allPosts = await getAllPosts()
+  const allPosts = await getListedPosts()
   return allPosts.slice(0, pageSize)
 }
 
 export async function getRankedPosts(pageSize = 10): Promise<Post[]> {
-  const allPosts = await getAllPosts()
+  const allPosts = await getListedPosts()
   return allPosts
     .filter((post) => !!post.Rank)
     .sort((a, b) => {
@@ -172,9 +223,7 @@ export async function getPostsByTag(
   if (!tagName) return []
 
   const allPosts = await getAllPosts()
-  return allPosts
-    .filter((post) => post.Tags.find((tag) => tag.name === tagName))
-    .slice(0, pageSize)
+  return postsWithTag(allPosts, tagName).slice(0, pageSize)
 }
 
 // page starts from 1 not 0
@@ -183,12 +232,8 @@ export async function getPostsByPage(page: number): Promise<Post[]> {
     return []
   }
 
-  const allPosts = await getAllPosts()
-
-  const startIndex = (page - 1) * NUMBER_OF_POSTS_PER_PAGE
-  const endIndex = startIndex + NUMBER_OF_POSTS_PER_PAGE
-
-  return allPosts.slice(startIndex, endIndex)
+  const allPosts = await getListedPosts()
+  return paginate(allPosts, page, NUMBER_OF_POSTS_PER_PAGE)
 }
 
 // page starts from 1 not 0
@@ -201,32 +246,23 @@ export async function getPostsByTagAndPage(
   }
 
   const allPosts = await getAllPosts()
-  const posts = allPosts.filter((post) =>
-    post.Tags.find((tag) => tag.name === tagName)
+  return paginate(
+    postsWithTag(allPosts, tagName),
+    page,
+    NUMBER_OF_POSTS_PER_PAGE
   )
-
-  const startIndex = (page - 1) * NUMBER_OF_POSTS_PER_PAGE
-  const endIndex = startIndex + NUMBER_OF_POSTS_PER_PAGE
-
-  return posts.slice(startIndex, endIndex)
 }
 
 export async function getNumberOfPages(): Promise<number> {
-  const allPosts = await getAllPosts()
-  return (
-    Math.floor(allPosts.length / NUMBER_OF_POSTS_PER_PAGE) +
-    (allPosts.length % NUMBER_OF_POSTS_PER_PAGE > 0 ? 1 : 0)
-  )
+  const allPosts = await getListedPosts()
+  return numberOfPages(allPosts.length, NUMBER_OF_POSTS_PER_PAGE)
 }
 
 export async function getNumberOfPagesByTag(tagName: string): Promise<number> {
   const allPosts = await getAllPosts()
-  const posts = allPosts.filter((post) =>
-    post.Tags.find((tag) => tag.name === tagName)
-  )
-  return (
-    Math.floor(posts.length / NUMBER_OF_POSTS_PER_PAGE) +
-    (posts.length % NUMBER_OF_POSTS_PER_PAGE > 0 ? 1 : 0)
+  return numberOfPages(
+    postsWithTag(allPosts, tagName).length,
+    NUMBER_OF_POSTS_PER_PAGE
   )
 }
 
@@ -235,7 +271,9 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
 
   const CACHE_DIR = path.join(process.cwd(), 'node_modules/.astro/notion-cache')
   if (fs.existsSync(`${CACHE_DIR}/${blockId}.json`)) {
-    results = JSON.parse(fs.readFileSync(`${CACHE_DIR}/${blockId}.json`, 'utf-8'))
+    results = JSON.parse(
+      fs.readFileSync(`${CACHE_DIR}/${blockId}.json`, 'utf-8')
+    )
   } else {
     const params: requestParams.RetrieveBlockChildren = {
       block_id: blockId,
@@ -250,7 +288,12 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
             )) as responses.RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
-              if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+              if (
+                error.status &&
+                error.status >= 400 &&
+                error.status < 500 &&
+                error.status !== 429
+              ) {
                 bail(error)
               }
             }
@@ -273,7 +316,10 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
   }
 
   if (!Array.isArray(results)) {
-    console.warn(`[getAllBlocksByBlockId] results is not an array for blockId: ${blockId}. Type: ${typeof results}`, results)
+    console.warn(
+      `[getAllBlocksByBlockId] results is not an array for blockId: ${blockId}. Type: ${typeof results}`,
+      results
+    )
     results = []
   }
 
@@ -305,7 +351,9 @@ export async function getAllBlocksByBlockId(blockId: string): Promise<Block[]> {
       const syncedFrom = block.SyncedBlock.SyncedFrom
       if (syncedFrom && syncedFrom.BlockId) {
         // If it's a reference to another block, fetch that block's children
-        block.SyncedBlock.Children = await getAllBlocksByBlockId(syncedFrom.BlockId)
+        block.SyncedBlock.Children = await getAllBlocksByBlockId(
+          syncedFrom.BlockId
+        )
       } else if (block.HasChildren) {
         // If it's the original block, fetch its own children
         block.SyncedBlock.Children = await getAllBlocksByBlockId(block.Id)
@@ -361,7 +409,12 @@ export async function getBlock(blockId: string): Promise<Block> {
         )) as responses.RetrieveBlockResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
-          if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+          if (
+            error.status &&
+            error.status >= 400 &&
+            error.status < 500 &&
+            error.status !== 429
+          ) {
             bail(error)
           }
         }
@@ -378,20 +431,7 @@ export async function getBlock(blockId: string): Promise<Block> {
 
 export async function getAllTags(): Promise<SelectProperty[]> {
   const allPosts = await getAllPosts()
-
-  const tagNames: string[] = []
-  return allPosts
-    .flatMap((post) => post.Tags)
-    .reduce((acc, tag) => {
-      if (!tagNames.includes(tag.name)) {
-        acc.push(tag)
-        tagNames.push(tag.name)
-      }
-      return acc
-    }, [] as SelectProperty[])
-    .sort((a: SelectProperty, b: SelectProperty) =>
-      a.name.localeCompare(b.name)
-    )
+  return tagsFromListedPosts(allPosts)
 }
 
 export async function downloadFile(url: URL) {
@@ -415,22 +455,25 @@ export async function downloadFile(url: URL) {
 
   const dir = './public/notion/' + url.pathname.split('/').slice(-2)[0]
   if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir)
+    fs.mkdirSync(dir, { recursive: true })
   }
 
-  const filename = decodeURIComponent(url.pathname.split('/').slice(-1)[0])
+  const filename = attachmentFilename(url)
   const filepath = `${dir}/${filename}`
+  const contentType = contentTypeFromHeader(res.headers['content-type'])
 
   const writeStream = createWriteStream(filepath)
-  const rotate = sharp().rotate()
-
-  let stream = res.data
-
-  if (res.headers['content-type'] === 'image/jpeg') {
-    stream = stream.pipe(rotate)
-  }
   try {
-    return pipeline(stream, new ExifTransformer(), writeStream)
+    // JPEG/PNG/WebP keep the existing metadata strip. PDF and ZIP must be
+    // copied as-is; ExifTransformer looks for JPEG markers and can corrupt them.
+    if (shouldStripImageMetadata(contentType, filename)) {
+      let stream = res.data
+      if (contentType === 'image/jpeg') {
+        stream = stream.pipe(sharp().rotate())
+      }
+      return pipeline(stream, new ExifTransformer(), writeStream)
+    }
+    return pipeline(res.data, writeStream)
   } catch (err) {
     console.log(err)
     writeStream.end()
@@ -455,7 +498,12 @@ export async function getDatabase(): Promise<Database> {
         )) as responses.RetrieveDatabaseResponse
       } catch (error: unknown) {
         if (error instanceof APIResponseError) {
-          if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+          if (
+            error.status &&
+            error.status >= 400 &&
+            error.status < 500 &&
+            error.status !== 429
+          ) {
             bail(error)
           }
         }
@@ -796,7 +844,9 @@ async function _getTableRows(blockId: string): Promise<TableRow[]> {
 
   const CACHE_DIR = path.join(process.cwd(), 'node_modules/.astro/notion-cache')
   if (fs.existsSync(`${CACHE_DIR}/${blockId}.json`)) {
-    results = JSON.parse(fs.readFileSync(`${CACHE_DIR}/${blockId}.json`, 'utf-8'))
+    results = JSON.parse(
+      fs.readFileSync(`${CACHE_DIR}/${blockId}.json`, 'utf-8')
+    )
   } else {
     const params: requestParams.RetrieveBlockChildren = {
       block_id: blockId,
@@ -811,7 +861,12 @@ async function _getTableRows(blockId: string): Promise<TableRow[]> {
             )) as responses.RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
-              if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+              if (
+                error.status &&
+                error.status >= 400 &&
+                error.status < 500 &&
+                error.status !== 429
+              ) {
                 bail(error)
               }
             }
@@ -862,7 +917,9 @@ async function _getColumns(blockId: string): Promise<Column[]> {
 
   const CACHE_DIR = 'node_modules/.cache/astro-notion-blog'
   if (fs.existsSync(`${CACHE_DIR}/${blockId}.json`)) {
-    results = JSON.parse(fs.readFileSync(`${CACHE_DIR}/${blockId}.json`, 'utf-8'))
+    results = JSON.parse(
+      fs.readFileSync(`${CACHE_DIR}/${blockId}.json`, 'utf-8')
+    )
   } else {
     const params: requestParams.RetrieveBlockChildren = {
       block_id: blockId,
@@ -877,7 +934,12 @@ async function _getColumns(blockId: string): Promise<Column[]> {
             )) as responses.RetrieveBlockChildrenResponse
           } catch (error: unknown) {
             if (error instanceof APIResponseError) {
-              if (error.status && error.status >= 400 && error.status < 500 && error.status !== 429) {
+              if (
+                error.status &&
+                error.status >= 400 &&
+                error.status < 500 &&
+                error.status !== 429
+              ) {
                 bail(error)
               }
             }
@@ -1008,6 +1070,7 @@ function _buildPost(pageObject: responses.PageObject): Post {
         : '',
     FeaturedImage: featuredImage,
     Rank: prop.Rank.number ? prop.Rank.number : 0,
+    Unlisted: readPostFlags(prop).unlisted,
   }
 
   return post

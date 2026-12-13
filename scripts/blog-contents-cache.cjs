@@ -4,6 +4,7 @@ const path = require('path');
 const { Client } = require('@notionhq/client');
 const cliProgress = require('cli-progress');
 const { PromisePool } = require('@supercharge/promise-pool');
+const { unlistedIdsFromDatabasePages, writeUnlistedPageIds } = require('./public-notion-cache.cjs');
 
 const notion = new Client({ auth: process.env.NOTION_API_SECRET });
 
@@ -51,11 +52,17 @@ const getAllPages = async () => {
     };
   });
 
-  return pages;
+  return {
+    pages,
+    unlistedPageIds: unlistedIdsFromDatabasePages(results),
+  };
 };
 
 (async () => {
-  const pages = await getAllPages();
+  const { pages, unlistedPageIds } = await getAllPages();
+  // Written before the Astro build so save-cache can omit these pages even
+  // when Nx restores a cached build and does not query Notion again.
+  writeUnlistedPageIds(unlistedPageIds);
   console.log(`Found ${pages.length} pages to process.`);
 
   // Load cache metadata

@@ -3,6 +3,7 @@ import * as interfaces from '../../lib/interfaces.ts'
 import {
   getPosts,
   getAllPosts,
+  getListedPosts,
   getRankedPosts,
   getPostBySlug,
   getPostsByTag,
@@ -16,6 +17,10 @@ import {
   filePath,
   extractTargetBlocks,
 } from '../../lib/blog-helpers.ts'
+import {
+  adjacentListedPosts,
+  robotsMetaContent,
+} from '../../lib/visibility.ts'
 import Layout from '../../layouts/Layout.astro'
 import PostDate from '../../components/PostDate.astro'
 import PostTags from '../../components/PostTags.astro'
@@ -26,6 +31,7 @@ import BlogTagsLink from '../../components/BlogTagsLink.astro'
 import styles from '../../styles/blog.module.css'
 
 export async function getStaticPaths() {
+  // Published + Unlisted posts are still generated so the direct URL resolves.
   const posts = await getAllPosts()
   return posts.map((post: interfaces.Post) => ({ params: { slug: post.Slug } }))
 }
@@ -37,10 +43,10 @@ if (!post) {
   throw new Error('Post not found. slug: ${slug}')
 }
 
-const [blocks, allPosts, rankedPosts, recentPosts, tags, postsHavingSameTag] =
+const [blocks, listedPosts, rankedPosts, recentPosts, tags, postsHavingSameTag] =
   await Promise.all([
     getAllBlocksByBlockId(post.PageId),
-    getAllPosts(),
+    getListedPosts(),
     getRankedPosts(),
     getPosts(5),
     getAllTags(),
@@ -82,9 +88,10 @@ await Promise.all(
     .map((promise) => promise.then(downloadFile))
 )
 
-const currentPostIndex = allPosts.findIndex((post) => post.Slug === slug)
-const prevPost = allPosts[currentPostIndex + 1]
-const nextPost = allPosts[currentPostIndex - 1]
+const { prev: prevPost, next: nextPost } = adjacentListedPosts(
+  listedPosts,
+  slug ?? ''
+)
 
 let ogImage = ''
 if (post.FeaturedImage && post.FeaturedImage.Url) {
@@ -97,6 +104,7 @@ if (post.FeaturedImage && post.FeaturedImage.Url) {
   description={post.Excerpt?.trim() || `${post.Title}の記事です。`}
   path={getPostLink(post.Slug)}
   ogImage={ogImage}
+  robots={robotsMetaContent(post.Unlisted)}
 >
 <div slot="main" class={styles.main}>
   <div class={styles.post}>
@@ -104,7 +112,10 @@ if (post.FeaturedImage && post.FeaturedImage.Url) {
 <div class={styles.postMeta}>
   <div class={styles.postMetaInner}>
     <PostDate post={post} />
-    <PostTags post={post} />
+    <PostTags
+      post={post}
+      linkableTagNames={post.Unlisted ? tags.map((tag) => tag.name) : undefined}
+    />
   </div>
 </div>
     <PostBody blocks={blocks} />

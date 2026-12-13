@@ -5,10 +5,17 @@ import '../styles/notion-color.css'
 
 export interface Props {
   post: Post
-  enableLink: boolean
+  enableLink?: boolean
+  linkableTagNames?: string[]
 }
 
-const { post, enableLink = true } = Astro.props
+const { post, enableLink = true, linkableTagNames } = Astro.props
+
+const canLink = (name: string): boolean => {
+  if (!enableLink) return false
+  if (!linkableTagNames) return true
+  return linkableTagNames.includes(name)
+}
 ---
 
 <div class="post-tags">
@@ -16,7 +23,7 @@ const { post, enableLink = true } = Astro.props
     post.Tags &&
       post.Tags.length > 0 &&
       post.Tags.map((tag: SelectProperty) => {
-        if (enableLink) {
+        if (canLink(tag.name)) {
           return (
             <a href={getTagLink(tag.name)} class={`tag ${tag.color}`}>
               {tag.name}
