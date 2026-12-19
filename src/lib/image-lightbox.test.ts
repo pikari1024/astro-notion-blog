@@ -12,6 +12,7 @@ import {
   scaleFromPinch,
   scaleFromWheel,
   transformForDoubleClick,
+  transformForPinch,
   transformForStep,
   zoomAtPoint,
 } from './image-lightbox.ts'
@@ -133,4 +134,34 @@ test('pinch scale follows the distance ratio and stays in range', () => {
   assert.equal(scaleFromPinch(2, 100, 20), MIN_SCALE)
   assert.equal(scaleFromPinch(5, 100, 400), MAX_SCALE)
   assert.equal(scaleFromPinch(2, 0, 100), 2)
+})
+
+test('a pinch with fixed spacing pans with the moving midpoint', () => {
+  const start: Transform = { x: 12, y: -8, scale: 2 }
+  const moved = transformForPinch(start, 2, 400, 300, 440, 340, stage)
+  assert.equal(moved.scale, 2)
+  assert.ok(Math.abs(moved.x - (start.x + 40)) < 1e-9)
+  assert.ok(Math.abs(moved.y - (start.y + 40)) < 1e-9)
+})
+
+test('a pinch keeps the image point under the starting midpoint on the current midpoint', () => {
+  const start: Transform = { x: 12, y: -8, scale: 2 }
+  const startX = 460
+  const startY = 370
+  const currentX = 510
+  const currentY = 420
+  const pinched = transformForPinch(
+    start,
+    3,
+    startX,
+    startY,
+    currentX,
+    currentY,
+    stage
+  )
+  const before = pointUnderCursor(start, startX, startY, stage)
+  const after = pointUnderCursor(pinched, currentX, currentY, stage)
+  assert.equal(pinched.scale, 3)
+  assert.ok(Math.abs(before.x - after.x) < 1e-9)
+  assert.ok(Math.abs(before.y - after.y) < 1e-9)
 })

@@ -9,6 +9,7 @@ import {
   scaleFromPinch,
   scaleFromWheel,
   transformForDoubleClick,
+  transformForPinch,
   transformForStep,
   zoomAtPoint,
 } from '../lib/image-lightbox'
@@ -37,6 +38,8 @@ interface DragState {
 interface PinchState {
   startDistance: number
   startTransform: Transform
+  startX: number
+  startY: number
 }
 
 const required = <T extends Element>(root: ParentNode, selector: string): T => {
@@ -356,6 +359,8 @@ export function initImageLightbox(): void {
       pinch = {
         startDistance: Math.hypot(first.x - second.x, first.y - second.y) || 1,
         startTransform: { ...transform },
+        startX: (first.x + second.x) / 2,
+        startY: (first.y + second.y) / 2,
       }
       drag = null
     }
@@ -376,9 +381,11 @@ export function initImageLightbox(): void {
         pinch.startDistance,
         distance
       )
-      transform = zoomAtPoint(
+      transform = transformForPinch(
         pinch.startTransform,
         nextScale,
+        pinch.startX,
+        pinch.startY,
         (first.x + second.x) / 2,
         (first.y + second.y) / 2,
         readMetrics()

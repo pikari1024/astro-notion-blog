@@ -130,6 +130,38 @@ export function scaleFromPinch(
   return clampScale(startScale * (distance / startDistance))
 }
 
+/**
+ * Pinch zoom that also follows the fingers.
+ * The image point under the midpoint where the pinch began stays under the midpoint as the fingers move.
+ */
+export function transformForPinch(
+  start: Transform,
+  nextScale: number,
+  startX: number,
+  startY: number,
+  currentX: number,
+  currentY: number,
+  metrics: StageMetrics
+): Transform {
+  const scale = clampScale(nextScale)
+  const currentScale = start.scale > 0 ? start.scale : MIN_SCALE
+  const k = scale / currentScale
+  return clampTranslation(
+    {
+      scale,
+      x:
+        start.x * k +
+        (startX - metrics.centerX) * (1 - k) +
+        (currentX - startX),
+      y:
+        start.y * k +
+        (startY - metrics.centerY) * (1 - k) +
+        (currentY - startY),
+    },
+    metrics
+  )
+}
+
 export function transformForStep(
   transform: Transform,
   direction: 1 | -1,
