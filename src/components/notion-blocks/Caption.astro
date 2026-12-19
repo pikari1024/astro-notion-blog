@@ -4,14 +4,15 @@ import RichTextComponent from './RichText.astro'
 
 export interface Props {
   richTexts: RichText[]
+  centered?: boolean
 }
 
-const { richTexts } = Astro.props
+const { richTexts, centered = false } = Astro.props
 ---
 
 {
   richTexts.length > 0 && (
-    <div class="caption">
+    <div class:list={['caption', { 'caption-center': centered }]}>
       <div>
         {richTexts.map((richText) => (
           <RichTextComponent richText={richText} />
@@ -24,17 +25,34 @@ const { richTexts } = Astro.props
 <style>
   .caption {
     display: flex;
-    margin-top: 0.3rem;
-    font-size: 1rem;
-    color: var(--accents-3);
+    margin-top: 0.4rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.85rem;
+    color: #6b6b76;
     white-space: pre-wrap;
     word-break: break-word;
-    line-height: 1.5;
+    line-height: 1.55;
+  }
+
+  .caption-center {
+    justify-content: center;
+    text-align: center;
+    /* padding does not collapse, so the gap under an image caption stays visible */
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .caption-center > div {
+    text-align: center;
   }
 
   @media (max-width: 430px) {
     .caption {
-      font-size: 0.95rem;
+      font-size: 0.8rem;
+    }
+
+    .caption-center {
+      padding-bottom: 0.75rem;
     }
   }
   .caption > div {

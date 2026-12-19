@@ -40,7 +40,7 @@ const shouldUseLightbox = ENABLE_LIGHTBOX && !imageLink
       <div>
         <div>
           {shouldUseLightbox ? (
-            <a data-fslightbox href={image} data-type="image">
+            <a data-image-lightbox href={image} aria-haspopup="dialog">
               <img src={image} alt="Image in a image block" loading="lazy" />
             </a>
           ) : imageLink ? (
@@ -51,7 +51,7 @@ const shouldUseLightbox = ENABLE_LIGHTBOX && !imageLink
             <img src={image} alt="Image in a image block" loading="lazy" />
           )}
         </div>
-        <Caption richTexts={block.Image.Caption} />
+        <Caption richTexts={block.Image.Caption} centered />
       </div>
     )
   }
@@ -64,11 +64,11 @@ const shouldUseLightbox = ENABLE_LIGHTBOX && !imageLink
     max-width: 100%;
   }
 
-  .image a[data-fslightbox] img:hover {
+  .image a[data-image-lightbox] img:hover {
     cursor: url('../images/magnifying_glass.svg'), zoom-in;
   }
 
-  .image a:not([data-fslightbox]) img:hover {
+  .image a:not([data-image-lightbox]) img:hover {
     cursor: pointer;
   }
 
