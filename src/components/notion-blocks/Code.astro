@@ -161,7 +161,10 @@ const isRakutenAffiliate = /rakuten_/i.test(code) || code.includes('hb.afl.rakut
   }
   .code .line-numbers-rows {
     flex-shrink: 0;
-    width: 3rem;
+    /* Fit the longest line number (4–5 digits) without wrapping; keep a 3rem
+       minimum so short blocks look the same. */
+    width: max-content;
+    min-width: 3rem;
     padding: 1rem 0;
     font-size: 1.05rem;
     line-height: 1.5;
@@ -170,10 +173,13 @@ const isRakutenAffiliate = /rakuten_/i.test(code) || code.includes('hb.afl.rakut
     text-align: right;
     background-color: #252525;
     border-right: 1px solid #404040;
+    white-space: nowrap;
   }
   .code .line-numbers-rows li {
     padding-right: 0.5rem;
+    padding-left: 0.4rem;
     color: #858585;
+    white-space: nowrap;
   }
 
   .code pre code {
