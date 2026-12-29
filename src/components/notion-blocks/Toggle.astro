@@ -28,6 +28,7 @@ const { block, headings } = Astro.props
 
 <style>
   .toggle {
+    margin: 0.9rem 0;
     padding: 0.4rem;
     font-size: 1.2rem;
     line-height: 1.7;
@@ -49,5 +50,14 @@ const { block, headings } = Astro.props
 
   .toggle > div {
     margin-left: 1em;
+  }
+
+  .toggle :global(p) {
+    margin: 0.4rem 0;
+  }
+  .toggle :global(ul),
+  .toggle :global(ol),
+  .toggle :global(.to-do) {
+    margin: 0.45rem 0;
   }
 </style>

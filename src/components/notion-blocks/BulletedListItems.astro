@@ -37,6 +37,15 @@ const { block, headings } = Astro.props
   ul {
     font-size: 1.2rem;
     padding-inline-start: 20px;
+    margin: 1.25rem 0;
+  }
+
+  li > ul {
+    margin: 0.3rem 0;
+  }
+
+  li :global(p) {
+    margin: 0.35rem 0;
   }
 
   @media (max-width: 430px) {
