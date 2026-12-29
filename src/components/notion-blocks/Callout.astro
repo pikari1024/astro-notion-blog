@@ -48,16 +48,22 @@ const { block, headings } = Astro.props
     padding: 12px;
     border-radius: 10px; /* 角を丸くする */
     font-size: 1.2rem;
+    line-height: 1.7;
   }
 
-  /* コールアウト内部は本文より塊を詰め、外側のブロック間余白と区別する */
+  /* コールアウト内も本文と同じ行間にし、中の段落・リストの塊が分かる余白にする */
   .callout :global(p) {
-    margin: 0.4rem 0;
+    margin: 0.6rem 0;
+    line-height: 1.7;
   }
   .callout :global(ul),
   .callout :global(ol),
   .callout :global(.to-do) {
-    margin: 0.45rem 0;
+    margin: 0.75rem 0;
+    line-height: 1.7;
+  }
+  .callout :global(li) {
+    line-height: 1.7;
   }
 
   @media (max-width: 430px) {
