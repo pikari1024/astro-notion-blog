@@ -44,10 +44,28 @@ const { block, headings } = Astro.props
     max-width: 100vw; /* 最大幅を画面幅に設定 */
     box-sizing: border-box; /* パディングを幅に含める */
     overflow: hidden; /* はみ出しを防ぐ */
+    margin: 1rem 0;
     padding: 12px;
     border-radius: 10px; /* 角を丸くする */
     font-size: 1.2rem;
+    line-height: 1.7;
   }
+
+  /* コールアウト内も本文と同じ行間にし、中の段落・リストの塊が分かる余白にする */
+  .callout :global(p) {
+    margin: 0.6rem 0;
+    line-height: 1.7;
+  }
+  .callout :global(ul),
+  .callout :global(ol),
+  .callout :global(.to-do) {
+    margin: 0.75rem 0;
+    line-height: 1.7;
+  }
+  .callout :global(li) {
+    line-height: 1.7;
+  }
+
   @media (max-width: 430px) {
     .callout {
       flex-direction: column;
