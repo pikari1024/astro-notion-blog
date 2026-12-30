@@ -152,13 +152,17 @@ if (database.Icon && database.Icon.Type === 'file') {
     <footer>
       <div class="footer-content">
         <div class="footer-links">
-          <a href={getNavLink('/privacy')}>プライバシーポリシー</a>
-          <span class="separator">|</span>
-          <a href={getNavLink('/about')}>運営者情報</a>
-          <span class="separator">|</span>
-          <a href={getNavLink('/contact')}>お問い合わせ</a>
-          <span class="separator">|</span>
-          <a href={getNavLink('/disclaimer')}>免責事項</a>
+          <div class="footer-link-group">
+            <a href={getNavLink('/privacy')}>プライバシーポリシー</a>
+            <span class="separator">|</span>
+            <a href={getNavLink('/about')}>運営者情報</a>
+          </div>
+          <span class="separator footer-group-separator">|</span>
+          <div class="footer-link-group">
+            <a href={getNavLink('/contact')}>お問い合わせ</a>
+            <span class="separator">|</span>
+            <a href={getNavLink('/disclaimer')}>免責事項</a>
+          </div>
         </div>
         <div class="copyright">
           <span>Copyright © 2024-{new Date().getFullYear()} biliotech. All rights reserved.</span>
@@ -402,6 +406,10 @@ footer .footer-links .separator {
   color: #999;
 }
 
+footer .footer-link-group {
+  display: contents;
+}
+
 footer .copyright {
   font-size: 0.95rem;
   color: #666;
@@ -482,7 +490,21 @@ footer .copyright {
       font-size: 0.95rem;
     }
     footer .footer-links {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0.35rem;
       font-size: 0.95rem;
+    }
+    footer .footer-link-group {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      justify-content: center;
+      align-items: center;
+      white-space: nowrap;
+    }
+    footer .footer-group-separator {
+      display: none;
     }
     footer .copyright {
       font-size: 0.9rem;
