@@ -18,6 +18,7 @@ import ReadMoreLink from '../components/ReadMoreLink.astro'
 import Pagination from '../components/Pagination.astro'
 import BlogPostsLink from '../components/BlogPostsLink.astro'
 import BlogTagsLink from '../components/BlogTagsLink.astro'
+import YoutubeChannelLink from '../components/YoutubeChannelLink.astro'
 import styles from '../styles/blog.module.css'
 
 const [posts, rankedPosts, tags, numberOfPages] = await Promise.all([
@@ -39,4 +40,5 @@ const [posts, rankedPosts, tags, numberOfPages] = await Promise.all([
   currentPage={1}
   showFeaturedImage={false}
 >
+  <YoutubeChannelLink slot="header" />
 </BlogLayout>

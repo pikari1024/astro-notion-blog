@@ -1,0 +1,148 @@
+---
+const channelUrl = 'https://www.youtube.com/@biliotech'
+---
+
+<a
+  class="youtube-channel-link"
+  href={channelUrl}
+  target="_blank"
+  rel="noopener"
+>
+  <span class="youtube-channel-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="28" height="28" focusable="false">
+      <path
+        fill="#ff0000"
+        d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8z"
+      ></path>
+      <path fill="#fff" d="M9.75 15.5v-7l6.2 3.5-6.2 3.5z"></path>
+    </svg>
+  </span>
+  <span class="youtube-channel-copy">
+    <span class="youtube-channel-title">YouTubeでも動画を公開しています</span>
+    <span class="youtube-channel-note"
+      >実際の画面を見ながら、いっしょに手を動かせます</span
+    >
+  </span>
+  <span class="youtube-channel-button">チャンネルを見る</span>
+</a>
+
+<style>
+  .youtube-channel-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 0.85rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 0 8px 3px rgba(0, 0, 0, 0.04);
+    color: #333;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      background-color 0.2s;
+  }
+
+  .youtube-channel-link:hover {
+    border-color: rgba(255, 0, 0, 0.28);
+    background: #fff8f8;
+    box-shadow: 0 0 10px 3px rgba(255, 0, 0, 0.08);
+  }
+
+  .youtube-channel-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .youtube-channel-icon svg {
+    display: block;
+  }
+
+  .youtube-channel-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .youtube-channel-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #222;
+  }
+
+  .youtube-channel-note {
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: #555;
+  }
+
+  .youtube-channel-button {
+    flex-shrink: 0;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: #ff0000;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .youtube-channel-link:hover .youtube-channel-button {
+    background: #d90000;
+  }
+
+  @media (max-width: 640px) {
+    .youtube-channel-link {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'icon copy'
+        'button button';
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .youtube-channel-icon {
+      grid-area: icon;
+    }
+
+    .youtube-channel-copy {
+      grid-area: copy;
+    }
+
+    .youtube-channel-title {
+      font-size: 0.98rem;
+    }
+
+    .youtube-channel-note {
+      font-size: 0.86rem;
+    }
+
+    .youtube-channel-button {
+      grid-area: button;
+      justify-self: end;
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 430px) {
+    .youtube-channel-link {
+      margin-bottom: 0.7rem;
+    }
+
+    .youtube-channel-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+  }
+</style>
